@@ -1,8 +1,9 @@
 #include "practice_control.h"
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 
-int main(void)
+int main(int argc, char **argv)
 {
     static practice_control_t control;
     practice_control_init(&control);
@@ -15,7 +16,12 @@ int main(void)
         ++index;
         if (practice_control_sample(&control, sample / 32768.0f, &event, &result)) {
             const tuner_result_t *p = &control.engine.pitch;
-            printf("%u %d %d\n", index,
+            if (argc == 2 && strcmp(argv[1], "--trace") == 0)
+                printf("TRACE %u %d %d %.3f %.6f 0\n", index,
+                       p->pitch.status == PITCH_VALID ? p->note.midi : -1,
+                       p->tracking, p->pitch.frequency_hz, p->raw.rms);
+            else
+                printf("%u %d %d\n", index,
                    p->pitch.status == PITCH_VALID ? p->note.midi : -1, p->tracking);
         }
     }

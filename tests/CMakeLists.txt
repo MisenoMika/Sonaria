@@ -77,3 +77,8 @@ if(Python3_Interpreter_FOUND)
         add_test(NAME practice_twinkle COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/simulate_practice.py $<TARGET_FILE:simulate_practice> twinkle ${CMAKE_CURRENT_SOURCE_DIR}/../assets/twinkle_twinkle_monophonic.wav --check)
     endif()
 endif()
+
+if(TARGET practice_host)
+    add_executable(simulate_capture simulate_capture.c ../components/practice/experiment_capture.c)
+    target_link_libraries(simulate_capture PRIVATE practice_host)
+endif()

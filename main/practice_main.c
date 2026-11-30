@@ -104,7 +104,8 @@ void app_main(void)
     publish_view();
     i2s_chan_handle_t rx = init_microphone();
     unsigned warmup = WARMUP_FRAMES, report_count = 0;
-    uint64_t last_attack = 0;
+    uint64_t last_attack = 0, sample_index = 0;
+    float block_energy = 0;
     pitch_tracking_state_t previous = TRACK_IDLE;
     int previous_midi = -1;
     for (;;)
@@ -114,6 +115,8 @@ void app_main(void)
         {
             if (practice_control_command(&control, command.line, emit, NULL))
             {
+                sample_index = 0;
+                block_energy = 0;
                 report_count = 0;
                 previous = TRACK_IDLE;
                 previous_midi = -1;
@@ -141,11 +144,23 @@ void app_main(void)
             }
             if (!practice_control_listening(&control))
                 continue;
+            ++sample_index;
+            float sample = pcm24(rx_words[i][0]) / (float)PCM24_SCALE;
+            if (control.debug)
+            {
+                block_energy += sample * sample;
+                if (sample_index % BLOCK_FRAMES == 0)
+                {
+                    printf("BLOCK %" PRIu64 " %.6f\n", sample_index,
+                           sqrtf(block_energy / BLOCK_FRAMES));
+                    block_energy = 0;
+                }
+            }
             bool frame_due = control.engine.filled + 1 == PITCH_FRAME_SIZE;
             int64_t start = frame_due ? esp_timer_get_time() : 0;
             practice_result_t result;
             bool event;
-            if (!practice_control_sample(&control, pcm24(rx_words[i][0]) / (float)PCM24_SCALE,
+            if (!practice_control_sample(&control, sample,
                                          &event, &result))
                 continue;
             int64_t compute = esp_timer_get_time() - start;
@@ -163,6 +178,8 @@ void app_main(void)
                 const tuner_result_t *r = &control.engine.pitch;
                 note_event_detector_t *d = &control.engine.events;
                 int midi = r->pitch.status == PITCH_VALID ? r->note.midi : -1;
+                printf("TRACE %" PRIu64 " %d %d %.3f %.6f %" PRId64 "\n",
+                       sample_index, midi, r->tracking, r->pitch.frequency_hz, r->raw.rms, compute);
                 if (control.mode == PRACTICE_MODE_SCORE && d->attack_sample != last_attack)
                 {
                     printf("DEBUG onset sample=%" PRIu64
