@@ -16,7 +16,7 @@ def main():
     parser.add_argument("--wav-dir", type=Path)
     args = parser.parse_args()
     piano = GrandPiano()
-    for duration in (100, 120, 150):
+    for duration in (100, 120, 150, 200):
         for label, notes in (("up", NOTES), ("down", NOTES[::-1])):
             audio = bytes(6400) + b"".join(piano.note(n, 16 * duration) for n in notes) + bytes(32000)
             if args.wav_dir:
