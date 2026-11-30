@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonaria · 固件运行图</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#183633;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}.wrap{max-width:1320px;margin:auto;padding:0 clamp(14px,3.5vw,52px)}header{background:#163d37;color:#f1fff3}.bar{height:52px;display:flex;align-items:center;gap:20px}.bar strong{font-size:22px}.bar span{padding-left:18px;border-left:1px solid #5b7770;font-size:14px}.intro{padding:25px 0 12px}.intro small,.fn{font-family:ui-monospace,monospace}.intro small{font-size:13px;color:#357266;font-weight:650}.intro h1{font-size:clamp(28px,4vw,46px);line-height:1.18;margin:6px 0}.intro p,.caption p,.appendix p{margin:6px 0;color:#45665e}nav,#other{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button,select{font:inherit;color:inherit;cursor:pointer}nav button,#other button,select{border:1px solid #b8cfc4;border-radius:6px;background:white;padding:6px 12px;font-size:14px}button[aria-pressed=true]{background:#174c40;color:white;border-color:#174c40}button:focus-visible,select:focus-visible,.scroll:focus-visible{outline:3px solid #c17a28;outline-offset:1px}.sheet,.appendix{background:white;border:1px solid #c6d6ce;border-radius:12px;overflow:hidden}.caption,.toolbar{padding:14px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center}.caption h2{font-size:22px;margin:0}.caption p,.legend,.toolbar{font-size:14px}.legend{display:flex;gap:16px;white-space:nowrap}.legend span:before{content:'';display:inline-block;vertical-align:middle;width:24px;margin-right:6px;border-top:2px solid #557a70}.legend span+span:before{border-top-style:dashed}.scroll{overflow:auto;background-color:#f8fbf8;background-image:radial-gradient(#cbd9d0 1px,transparent 1px);background-size:17px 17px;border-block:1px solid #d7e2da}.toolbar{color:#46645a}.toolbar label{white-space:nowrap}.appendix{margin:16px 0 36px;padding:12px 20px}.appendix summary{cursor:pointer;font-weight:650}#viewport{position:relative;margin:auto}#drawing{position:absolute;top:0;left:0;width:1140px;transform-origin:top left}#drawing svg{position:absolute;inset:0;pointer-events:none}.node{position:absolute;border:1.5px solid #9eb6ad;border-radius:8px;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:6px 13px;line-height:1.3}.node .fn{font-weight:680;font-size:15px;overflow-wrap:anywhere}.node .desc{font-size:15px;color:#36514b;margin-top:4px}.node .jump{font-size:12px;position:absolute;top:-10px;right:8px;background:#fff;border:1px solid #b2c6bf;padding:0 5px;border-radius:4px}.node.control{background:#e7f2ee;border-color:#78a792}.node.score{background:#e4f3e7;border-color:#89b698}.node.live{background:#e5f0fa;border-color:#90b3cf}.node.demo{background:#fff0d9;border-color:#d8af73}.node.task{background:#f1ebf8;border-color:#b2a0c8}.node[data-link]:hover{outline:2px solid #367b62}.wire{stroke:#608178;stroke-width:1.65;fill:none}.queue{stroke-dasharray:6 4}.label{fill:#405e54;font:15px system-ui,sans-serif;paint-order:stroke;stroke:#f8fbf8;stroke-width:7px;stroke-linejoin:round}.lane{font-weight:700;fill:#405b50;font-size:16px}@media(max-width:680px){.caption{align-items:flex-start;flex-direction:column}.toolbar,.caption{padding:12px}.legend{font-size:13px}.intro{padding-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><strong>∿ &nbsp; Sonaria</strong><span>固件运行图</span></div></header>
+<main class="wrap">
+<section class="intro"><small>ESP32-S3 &nbsp; / &nbsp; SONARIA_TEST = practice</small>
+<h1>一个主循环，三种模式</h1>
+<p>上电默认跟谱。串口命令改变当前模式，主任务据此分派麦克风样本，显示任务独立刷新 OLED。</p></section>
+<nav id="views" aria-label="选择图纸"></nav>
+<section class="sheet">
+<div class="caption"><div><h2 id="title"></h2><p id="description"></p></div><div class="legend"><span>执行方向</span><span>队列传递</span></div></div>
+<div class="scroll" tabindex="0" aria-label="流程图，可水平滚动"><div id="viewport"><div id="drawing"></div></div></div>
+<div class="toolbar"><span id="hint">点击带「详图」的节点可展开该部分。</span><label>缩放 <select id="zoom"><option value="auto">自动</option><option value="fit">适应宽度</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label></div>
+</section>
+<details class="appendix"><summary>其他编译入口 · tuner / pitch / mic / oled</summary><p>这四项由构建时的 SONARIA_TEST 选择。图中的三个运行模式都属于 practice 固件。</p><div id="other"></div></details>
+</main><script>'use strict';
+// Nodes share a three-column grid. Edges describe execution order and queued messages.
+const sheets = {};
+function diagram(id, title, description) {
+  const data = {id,title,description,nodes:[],edges:[],notes:[]};
+  sheets[id] = data;
+  return {
+    node(key,col,row,name,desc,style='',link='') {
+      data.nodes.push({key,x:40+395*col,y:34+120*row,name,desc,style,link});
+    },
+    edge(from,to,label='',options={}) {data.edges.push({from,to,label,...options});},
+    note(x,y,text) {data.notes.push({x,y,text});}
+  };
+}
+
+{
+  const d=diagram('overview','固件全景','从上往下读。三条彩色分支由同一个主任务择一执行；底部的虚线把结果交给显示任务。');
+  d.node('entry',0,0,'app_main','启动控制器、串口、显示与麦克风。','control','boot');
+  d.node('cmd',1,0,'practice_control_command','每轮先处理已入队的命令，更新模式。','control','switch');
+  d.node('uart',2,0,'serial_task','独立读取串口，将完整命令入队。','task');
+  d.edge('entry','cmd','进入主循环');d.edge('uart','cmd','命令队列',{queue:true});
+  d.node('read',1,1,'i2s_channel_read','读取下一块麦克风样本。');
+  d.node('gate',1,2,'practice_control_listening','按模式判断当前是否接收样本。');
+  d.node('route',1,3,'practice_control_sample','把有效样本交给当前模式的处理函数。','control');
+  d.edge('cmd','read','命令处理完 / 队列为空');d.edge('read','gate','预热后，逐样本检查');d.edge('gate','route','允许分析');
+  d.note(765,316,'未监听：跳过该样本');
+  d.note(763,436,'帧未齐：继续收样本');
+  d.node('score',0,4,'跟谱练习 · SCORE','上电默认。start 后识别音符并判谱。','score','score');
+  d.node('live',1,4,'实时音高 · LIVE','切入即监听，连续显示单音音高。','live','live');
+  d.node('demo',2,4,'扫音演示 · DEMO','切入即开新一轮，记录并评价扫音。','demo','demo');
+  d.edge('route','score');d.edge('route','live');d.edge('route','demo');
+  d.node('pub',1,5,'publish_view','按模式发布乐谱、音高或扫音快照。','control');
+  d.edge('score','pub','有判谱事件',{labelX:250});d.edge('live','pub','每个分析帧');d.edge('demo','pub','每个分析帧',{labelX:880});
+  d.node('disp',1,6,'display_task','取最新快照，绘图后将变化的行刷到屏幕。','task','display');
+  d.edge('pub','disp','单项显示队列',{queue:true});
+  d.edge('pub','cmd','下一块音频',{via:'left',viaX:18,labelX:28,labelY:229});
+}
+{
+  const d=diagram('boot','上电初始化','这些步骤由 app_main 依次发起。串口和显示任务各自启动一次，随后与主任务并行运行。');
+  d.node('a',0,0,'app_main','进入 practice 固件的主任务。','control');
+  d.node('b',1,0,'practice_control_init','设为 SCORE，选中 mary，会话进入 READY。','score');
+  d.node('c',2,0,'serial_start','创建 8 项命令队列并启动串口任务。');
+  d.node('d',2,1,'practice_display_start','创建单项快照队列并启动显示任务。');
+  d.node('e',1,1,'publish_view','将初始乐谱画面放入显示队列。');
+  d.node('f',0,1,'init_microphone','初始化 I²S 接收通道。');
+  d.node('g',0,2,'app_main · 主循环','持续处理命令并读音频，先跳过 8192 个采样帧。','control','overview');
+  for(const [a,b] of [['a','b'],['b','c'],['c','d'],['d','e'],['e','f'],['f','g']])d.edge(a,b);
+}
+{
+  const d=diagram('switch','模式如何切换','从任一模式发出下列串口命令，即可进入目标分支。切换在主循环处理命令时生效。');
+  d.node('uart',0,0,'serial_task','拼出一行 UART 命令并放入队列。','task');
+  d.node('cmd',1,0,'practice_control_command','解析命令，在主任务中写入 control.mode。','control');
+  d.edge('uart','cmd','命令队列',{queue:true});
+  d.node('score',0,1,'跟谱练习 · SCORE','返回原先选择的乐谱；start 从曲首开始。','score','score');
+  d.node('live',1,1,'实时音高 · LIVE','立即监听；重复选择 LIVE 保留跟踪状态。','live','live');
+  d.node('demo',2,1,'sweep_demo_start','清空扫音序列，选自动、上行或下行方向。','demo','demo');
+  d.edge('cmd','score','mode practice',{labelX:258});d.edge('cmd','live','mode live');d.edge('cmd','demo','mode demo [up|down]',{labelX:875});
+  d.node('reset',1,2,'practice_engine_reset_audio','切换时清空采样窗口、音高和起音历史。');
+  d.edge('score','reset','实际切换',{labelX:250});d.edge('live','reset','实际切换');d.edge('demo','reset','每次重开',{labelX:875});
+  d.node('pub',1,3,'publish_view','立即发布当前模式的画面。','control');d.edge('reset','pub');
+  d.node('loop',1,4,'app_main','继续读同一麦克风，按新模式处理样本。','control','overview');d.edge('pub','loop');
+  d.node('stop',2,0,'practice_session_stop','若离开正在练习的乐谱，将会话设为 STOPPED。','score');d.edge('cmd','stop','离开 ACTIVE');
+}
+{
+  const d=diagram('score','跟谱练习 · SCORE','start / restart 从曲首开始。仅在 ACTIVE 时分析样本；最后一个音正确后进入 COMPLETE。');
+  d.node('start',0,0,'practice_session_start','重置所选乐谱的进度，进入 ACTIVE。','score');
+  d.node('sample',1,0,'practice_engine_sample','接收单个样本，协调起音和音高检测。','score');
+  d.node('env',2,0,'note_event_sample','跟踪音量起伏，寻找重新起音的证据。');
+  d.node('win',2,1,'pitch_sample','填满 1024 点窗口，此后每 512 点更新一次。');
+  d.node('pitch',1,1,'pitch_track','用 YIN 估计基频并跨帧确认音高。');
+  d.node('event',0,1,'note_event_update','识别新音；同音重复还要检测到重新起音。');
+  d.node('judge',0,2,'practice_session_event','对比目标 MIDI；正确前进，错误累加。','score');
+  d.node('report',1,2,'practice_control_report_event','遇到错音输出反馈，调试时记录事件详情。');
+  d.node('pub',2,2,'publish_view','发布当前目标音、进度与反馈。','control','display');
+  d.edge('start','sample','监听样本');d.edge('sample','env');d.edge('env','win');d.edge('win','pitch','满帧');d.edge('pitch','event');d.edge('event','judge','产生事件');d.edge('judge','report');d.edge('report','pub');
+}
+{
+  const d=diagram('live','实时音高 · LIVE','切入后持续监听。每帧更新音名、频率和音分偏差，直到收到新的模式命令。');
+  d.node('route',0,0,'practice_control_sample','把每个样本送入实时检测分支。','live');
+  d.node('sample',1,0,'practice_engine_live_sample','将样本交给共用的实时音高分析器。');
+  d.node('win',2,0,'pitch_sample','累计 1024 点，之后每 256 个新样本更新。');
+  d.node('pitch',2,1,'pitch_track_live','估计基频，通常用连续两帧确认音高。','live');
+  d.node('pub',1,1,'publish_view','完整分析帧就绪后，选择实时音高快照。');
+  d.node('send',0,1,'practice_display_publish_live','复制音高结果，覆盖队列中的上一份快照。','control','display');
+  d.edge('route','sample');d.edge('sample','win');d.edge('win','pitch','满帧');d.edge('pitch','pub');d.edge('pub','send');
+}
+{
+  const d=diagram('demo','扫音演示 · DEMO','mode demo 开始新一轮；可加 up 或 down 指定方向。完成后停在结果画面，start / restart 可重新开始。');
+  d.node('start',0,0,'sweep_demo_start','清空序列和计时，设置扫音方向。','demo');
+  d.node('tick',1,0,'sweep_demo_tick','每收到一个有效样本就增加计时。');
+  d.node('pitch',2,0,'practice_engine_live_sample','复用 LIVE 的跟踪器，每 256 点更新一次。','live','live');
+  d.node('update',2,1,'sweep_demo_update','记录与上一音不同的确认音，检查结束条件。','demo');
+  d.node('finish',1,1,'sweep_demo_finish','对齐预期的 22 键序列，计算差错并标记完成。');
+  d.node('report',0,1,'practice_control_report_demo','向串口报告音序、准确率、速度和差错。');
+  d.node('pub',2,2,'publish_view','每个分析帧发布扫音进度，完成时显示结果。','control','display');
+  d.edge('start','tick','逐样本');d.edge('tick','pitch');d.edge('pitch','update','满帧');d.edge('update','finish','达到结束条件');d.edge('finish','report','完成后');d.edge('update','pub','每帧');
+  d.note(35,328,'结束条件：记满 22 个音；已有首音后 0.75 秒没有新音；或收到 stop。');
+}
+{
+  const d=diagram('display','三种模式共用一块屏幕','主任务发布快照后继续处理音频。显示任务从单项队列取出最新快照，再按类型选择画面。');
+  d.node('pub',0,0,'publish_view','将当前模式对应的状态复制到显示队列。','control');
+  d.node('task',1,0,'display_task','等待快照，按数据类型选择绘制函数。','task');
+  d.edge('pub','task','最新快照',{queue:true});
+  d.node('s',0,1,'practice_screen_render','绘制乐谱目标、进度和判定反馈。','score');
+  d.node('l',1,1,'practice_live_screen_render','绘制当前音名、频率与音准。','live');
+  d.node('d',2,1,'practice_demo_screen_render','绘制扫音序列进度或本轮统计。','demo');
+  d.edge('task','s','乐谱',{labelX:260});d.edge('task','l','音高');d.edge('task','d','扫音',{labelX:880});
+  d.node('oled',1,2,'oled_present','比较帧缓冲，经 SPI 发送变化的像素行。','task');
+  for(const k of ['s','l','d'])d.edge(k,'oled');
+}
+const otherBuilds = {
+  tuner:['调音器','分析音高，串口报告结果，同时刷新调音界面。',[
+    ['app_main','启动麦克风与显示任务，维护音频窗口。'],['pcm24','从左声道槽还原采样值。'],['pitch_track','默认 mono 算法检测并跟踪音高。'],['tuner_display_publish','把最新调音结果写入单项队列。'],['display_task','取结果并绘制调音表。'],['oled_present','把变化行写入屏幕。']]],
+  pitch:['音高检测','与 tuner 共用 pitch_main.c，以串口作为输出。下图展示默认 mono 配置。',[
+    ['app_main','启动麦克风并不断读入音频。'],['pcm24','从左声道槽还原采样值。'],['pitch_track','满帧后估计基频并确认音名。'],['report','定期或在状态变化时输出检测结果。']]],
+  mic:['麦克风测试','每 4096 个样本输出一次统计，检查音量、偏置与削波。',[
+    ['app_main','配置采集并循环读取 I²S 音频。'],['pcm24','提取左槽的有符号 24 位样本。'],['add_sample','更新电平范围与累积统计。'],['report','计算 RMS 与 dBFS，输出本轮统计。']]],
+  oled:['屏幕测试','先轮播纯色，再显示几何图案，随后重复。',[
+    ['app_main','控制测试画面的播放顺序与停留时间。'],['oled_init','初始化屏幕控制器和 SPI 总线。'],['fill','逐色填满屏幕并立即刷新。'],['geometry_pattern','绘制边框、四角、色条与灰阶。'],['oled_present','将图案的变化行传给屏幕。']]]
+};
+for(const [id,[title,desc,steps]] of Object.entries(otherBuilds)){
+  const d=diagram(id,title+' · '+id,desc);
+  steps.forEach(([name,summary],i)=>{
+    d.node(name,i<3?i:5-i,Math.floor(i/3),name,summary);
+    if(i)d.edge(steps[i-1][0],name,'',{queue:id==='tuner' && name==='display_task'});
+  });
+}
+
+const $=id=>document.getElementById(id);
+const board=$('drawing'), ns='http://www.w3.org/2000/svg';
+const nodeWidth=270,nodeHeight=88;
+const mainTabs={overview:'全景图',boot:'初始化',switch:'模式切换',score:'跟谱练习',live:'实时音高',demo:'扫音演示',display:'显示任务'};
+function svg(tag,attrs,parent) {
+  const element=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))element.setAttribute(key,value);
+  parent.append(element);return element;
+}
+function label(layer,x,y,text,anchor='middle'){
+  svg('text',{x,y,'text-anchor':anchor,class:'label'},layer).textContent=text;
+}
+function drawEdge(lines,labels,nodes,e){
+  const a=nodes.get(e.from),b=nodes.get(e.to);
+  const ax=a.x+nodeWidth/2,bx=b.x+nodeWidth/2;
+  const ay=a.y+nodeHeight/2,by=b.y+nodeHeight/2;
+  let path,x,y;
+  if(e.via==='left'){
+    // Return above the command node without crossing the initialization node.
+    path='M '+a.x+' '+ay+' H '+e.viaX+' V 12 H '+bx+' V '+(b.y-3);
+    x=e.viaX+2;y=ay-9;
+  }else if(a.y===b.y){
+    const dir=Math.sign(bx-ax);
+    path='M '+(ax+dir*nodeWidth/2)+' '+ay+' H '+(bx-dir*(nodeWidth/2+3));
+    x=(ax+bx)/2;y=ay-8;
+  }else{
+    const dir=Math.sign(by-ay), start=ay+dir*nodeHeight/2, end=by-dir*(nodeHeight/2+3);
+    const mid=(start+end)/2;
+    path='M '+ax+' '+start+' V '+mid+' H '+bx+' V '+end;
+    x=ax===bx?ax+9:(ax+bx)/2;y=mid+(ax===bx?4:-6);
+  }
+  svg('path',{d:path,class:'wire'+(e.queue?' queue':''),'marker-end':'url(#arrow)'},lines);
+  if(e.label)label(labels,e.labelX??x,e.labelY??y,e.label,ax===bx || e.via?'start':'middle');
+}
+let current='overview',height=0;
+function scale(){
+  const available=document.querySelector('.scroll').clientWidth;
+  const value=$('zoom').value;
+  const fit=available/1140;
+  const ratio=value==='auto'?Math.max(.9,Math.min(1.15,fit)):value==='fit'?fit:Number(value);
+  board.style.transform='scale('+ratio+')';
+  $('viewport').style.width=(1140*ratio)+'px';$('viewport').style.height=(height*ratio)+'px';
+}
+function openSheet(id){
+  if(location.hash.slice(1)!==id)location.hash=id;
+  else render(id);
+}
+function render(id){
+  const data=sheets[id]||sheets.overview;current=data.id;
+  $('title').textContent=data.title;$('description').textContent=data.description;
+  $('hint').textContent='实线按执行先后阅读；小屏可横向滑动。带「详图」的节点可点开。';
+  document.querySelectorAll('button[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===current)));
+  height=Math.max(...data.nodes.map(n=>n.y+nodeHeight),...data.notes.map(n=>n.y))+35;
+  board.style.height=height+'px';board.replaceChildren();
+  const layer=svg('svg',{width:1140,height,'aria-hidden':'true'},board);
+  const defs=svg('defs',{},layer),arrow=svg('marker',{id:'arrow',viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:7,markerHeight:7,orient:'auto'},defs);
+  svg('path',{d:'M0 0 L8 4 L0 8 z',fill:'#608178'},arrow);
+  const lines=svg('g',{},layer),labels=svg('g',{},layer);
+  const nodes=new Map(data.nodes.map(n=>[n.key,n]));
+  data.edges.forEach(e=>drawEdge(lines,labels,nodes,e));
+  data.notes.forEach(n=>label(labels,n.x,n.y,n.text,'start'));
+  data.nodes.forEach(n=>{
+    const card=document.createElement(n.link?'button':'div');card.className='node '+n.style;
+    Object.assign(card.style,{left:n.x+'px',top:n.y+'px',width:nodeWidth+'px',height:nodeHeight+'px'});
+    for(const [cls,text] of [['fn',n.name],['desc',n.desc]]){
+      const item=document.createElement('span');item.className=cls;item.textContent=text;card.append(item);
+    }
+    if(n.link){
+      card.dataset.link=n.link;card.onclick=()=>openSheet(n.link);
+      const tag=document.createElement('span');tag.className='jump';tag.textContent='详图';card.append(tag);
+    }
+    board.append(card);
+  });
+  scale();
+}
+for(const [group,tabs] of [['views',mainTabs],['other',Object.fromEntries(Object.entries(otherBuilds).map(([id,v])=>[id,v[0]+' · '+id]))]]){
+  for(const [id,name] of Object.entries(tabs)){
+    const b=document.createElement('button');b.textContent=name;b.dataset.tab=id;
+    b.onclick=()=>{openSheet(id);if(group==='other')document.querySelector('.sheet').scrollIntoView();};$(group).append(b);
+  }
+}
+window.addEventListener('hashchange',()=>render(location.hash.slice(1)));
+window.addEventListener('resize',scale);$('zoom').onchange=scale;
+render(location.hash.slice(1));
+</script></body></html>
