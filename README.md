@@ -31,7 +31,7 @@
 main/                       # 固件入口与测试模式选择
 components/
   audio_input/              # INMP441 I2S 音频采集
-  pitch_analysis/           # YIN、音符转换、结果平滑（纯 C）
+  pitch_analysis/           # YIN、音符转换、结果平滑
   oled_display/             # SSD1351 驱动与基础绘图
   tuner_display/            # 调音器界面与显示任务
 
