@@ -1,7 +1,7 @@
 #include "sweep_demo.h"
 #include <stddef.h>
 
-#define SWEEP_TIMEOUT_SAMPLES (PITCH_SAMPLE_RATE * 3 / 4)
+#define SWEEP_TIMEOUT_SAMPLES (PITCH_SAMPLE_RATE * 1500 / 1000)
 
 static const int white_keys[SWEEP_NOTE_COUNT] = {
     48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65,

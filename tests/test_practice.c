@@ -175,6 +175,10 @@ static void check_demo(void)
         live_tone(440 * powf(2, (midi - 69) / 12.f), 180, .05f);
     }
     live_tone(0, 1000, 0);
+    CHECK(!ctrl.demo.complete);
+    live_tone(0, 600, 0);
+    CHECK(ctrl.demo.samples - ctrl.demo.last_sample >= PITCH_SAMPLE_RATE * 1500 / 1000);
+    CHECK(ctrl.demo.samples - ctrl.demo.last_sample < PITCH_SAMPLE_RATE * 1500 / 1000 + PITCH_LIVE_HOP_SIZE);
     CHECK(ctrl.demo.complete && ctrl.demo.count == 21 && ctrl.demo.errors == 1);
     CHECK(ctrl.demo.direction == SWEEP_UP);
     captured[0] = 0;
@@ -194,7 +198,7 @@ static void check_demo(void)
     practice_demo_screen_render(&screen, &ctrl.demo);
     CHECK(count_color(GREEN) > 0);
     CHECK(command("restart"));
-    live_tone(0, 1000, 0);
+    live_tone(0, 1800, 0);
     CHECK(!ctrl.demo.complete && !ctrl.demo.count);
     CHECK(command("stop") && ctrl.demo.complete && ctrl.demo.errors == 22);
     CHECK(command("mode demo up"));
