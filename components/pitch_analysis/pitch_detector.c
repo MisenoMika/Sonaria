@@ -4,8 +4,36 @@
 #define YIN_WINDOW 512
 #define YIN_THRESHOLD 0.15f
 #define MIN_LAG 8
+#define BASS_MIN_LAG (PITCH_SAMPLE_RATE / 250)
+#define BASS_MAX_CMND 0.22f
+#define BASS_MIN_PERIODICITY 0.90f
+#define BASS_AVERAGE_SAMPLES 8
 #define YIN_START (PITCH_FRAME_SIZE-YIN_WINDOW-PITCH_MAX_LAG)
 _Static_assert(YIN_START>=0, "YIN window must fit in one frame");
+
+// Check whether the same period survives in the lower harmonics at the end
+// of the frame. Eight-sample sums attenuate upper partials; comparing every
+// eighth sample keeps the check inexpensive without rounding the period.
+static float low_band_periodicity(const float *samples, int lag, float frame_mean)
+{
+    float sum_a = 0, sum_b = 0, energy = 0, cross = 0;
+    const int stride = BASS_AVERAGE_SAMPLES;
+    const int count = YIN_WINDOW / stride;
+    for (int i = PITCH_FRAME_SIZE - YIN_WINDOW; i < PITCH_FRAME_SIZE; i += stride) {
+        float a = -stride * frame_mean, b = a;
+        for (int j = 0; j < stride; ++j) {
+            a += samples[i + j];
+            b += samples[i + j - lag];
+        }
+        sum_a += a;
+        sum_b += b;
+        energy += a * a + b * b;
+        cross += a * b;
+    }
+    energy -= (sum_a * sum_a + sum_b * sum_b) / count;
+    cross -= sum_a * sum_b / count;
+    return energy > 0 ? fminf(1.0f, 2.0f * cross / energy) : 0.0f;
+}
 
 pitch_result_t pitch_detect(pitch_detector_t *detector, const float samples[PITCH_FRAME_SIZE])
 {
@@ -47,7 +75,19 @@ pitch_result_t pitch_detect(pitch_detector_t *detector, const float samples[PITC
         if (next < 3) continue;
         lag = next - 1;
         const float *cmnd = detector->normalized;
-        if (cmnd[lag] >= YIN_THRESHOLD || cmnd[lag] > cmnd[lag - 1] || cmnd[lag] > cmnd[lag + 1]) continue;
+        if (cmnd[lag] > cmnd[lag - 1] || cmnd[lag] > cmnd[lag + 1]) continue;
+        float confidence = 1.0f - cmnd[lag];
+        // Short bass notes can have a stable low-band period while their
+        // upper partials are still changing. Require evidence in both bands.
+        bool accepted = cmnd[lag] < YIN_THRESHOLD;
+        if (lag >= BASS_MIN_LAG && cmnd[lag] < BASS_MAX_CMND && confidence < BASS_MIN_PERIODICITY) {
+            float periodicity = low_band_periodicity(samples, lag, mean);
+            if (periodicity >= BASS_MIN_PERIODICITY) {
+                confidence = periodicity;
+                accepted = true;
+            }
+        }
+        if (!accepted) continue;
         if (lag < MIN_LAG) return result;
 
         // Interpolate the raw difference trough to avoid the high-frequency
@@ -60,7 +100,7 @@ pitch_result_t pitch_detect(pitch_detector_t *detector, const float samples[PITC
         // Allow only a small interpolation error at the exact range endpoints.
         if (frequency < PITCH_MIN_HZ * 0.997f || frequency > PITCH_MAX_HZ * 1.003f) return result;
         result.frequency_hz = fmaxf(PITCH_MIN_HZ, fminf(PITCH_MAX_HZ, frequency));
-        result.confidence = 1.0f - cmnd[lag];
+        result.confidence = confidence;
         result.status = PITCH_VALID;
         return result;
     }
