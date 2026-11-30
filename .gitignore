@@ -30,3 +30,9 @@ __pycache__/
 *.log
 *.tmp
 .DS_Store
+
+# Experiment sources and generated local data.
+!/experiments/
+/experiments/.venv/
+/experiments/fixtures/
+/experiments/results/
