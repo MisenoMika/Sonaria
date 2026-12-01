@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f3">
+  <meta name="description" content="通过 USB 串口控制 Sonaria ESP32-S3，查看并记录音高、跟谱准确率和识别延迟。">
+  <title>Sonaria · 设备控制台</title>
+  <link rel="stylesheet" href="console.css">
+  <script type="module" src="console.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="brand" href="#workspace" aria-label="Sonaria 工作台"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sonaria</a>
+    <nav aria-label="主导航"><a id="work-tab" href="#workspace" aria-current="page">工作台</a><a id="history-tab" href="#history">采集记录</a></nav>
+    <span class="chip-id">ESP32-S3</span>
+  </div></header>
+  <main>
+    <section id="workspace">
+      <div class="titlebar">
+        <div><h1>设备控制台</h1><p>通过 USB 串口控制开发板，实时查看音高与跟谱表现。</p></div>
+        <div class="connection"><span id="connection-state" class="status"><i></i>未连接</span><button id="connect" class="primary"><span class="plug" aria-hidden="true">⏻</span><span id="connect-text">连接设备</span></button></div>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <div class="workspace-grid">
+        <div class="monitor-column">
+          <section class="scope" aria-labelledby="scope-title">
+            <div class="scope-head"><h2 id="scope-title"><span class="scope-icon" aria-hidden="true">∿</span>信号监视器</h2><span class="scope-status" id="monitor-state">等待设备</span></div>
+            <div class="scope-data"><div><span class="scope-label">当前音符</span><strong class="note" id="pitch">—</strong></div><div><span class="scope-label">基频</span><div class="frequency"><b id="frequency">—</b> Hz</div></div><div><span class="scope-label">输入电平</span><div class="frequency"><b id="level">—</b> dBFS</div></div></div>
+            <div class="plot"><div class="y-axis mono"><span>0</span><span>−30</span><span>−60</span><span>−90</span></div><div class="plot-area"><canvas id="signal" aria-label="最近十秒的输入电平趋势，单位 dBFS"></canvas><span id="plot-empty">等待电平数据</span></div></div>
+            <div class="scope-foot"><span><i></i> 输入电平</span><span class="mono">最近 10 s</span></div>
+          </section>
+          <div class="metrics">
+            <section><h3 id="accuracy-label">跟谱准确率</h3><div><b id="accuracy">—</b><small>%</small></div><p id="accuracy-detail">正确次数 / 总判定次数</p></section>
+            <section><h3>平均判定延迟</h3><div><b id="latency">—</b><small>ms</small></div><p id="latency-detail">起音检测至音符判定</p></section>
+            <section><h3>单帧计算耗时</h3><div><b id="compute">—</b><small>ms</small></div><p>最近一次上报的分析帧</p></section>
+          </div>
+        </div>
+        <section class="panel controls"><div class="panel-head"><h2>设备指令</h2><span class="panel-code mono">UART</span></div>
+          <div class="control-body">
+            <label for="mode">工作模式</label><select id="mode" disabled><option value="">等待设备回传</option><option value="practice">跟谱练习</option><option value="live">实时音高</option><option value="demo">扫音演示 · 自动</option><option value="demo up">扫音演示 · 上行</option><option value="demo down">扫音演示 · 下行</option></select>
+            <label for="score">练习曲目</label><select id="score" disabled><option value="">等待曲目列表</option></select>
+            <div class="run-status"><span>设备状态</span><b id="run-state">—</b></div>
+            <div class="actions"><button id="start" data-command="start" class="dark-btn" disabled>开始</button><button id="stop" data-command="stop" disabled>停止</button><button id="restart" data-command="restart" disabled>重新开始</button></div>
+            <div class="utility"><button id="sync" disabled>同步状态</button><button id="debug" disabled>开启调试</button></div>
+          </div>
+        </section>
+      </div>
+      <section class="panel console-panel">
+        <div class="panel-head"><h2>串口终端</h2><span class="panel-code mono">115200 · 8N1</span></div>
+        <div class="log-toolbar"><label for="filter">显示</label><select id="filter"><option value="activity">指令与事件</option><option value="all">全部数据</option><option value="event">音符判定</option></select><button id="pause-log" aria-pressed="false">暂停滚动</button></div>
+        <div class="log" id="terminal" tabindex="0" aria-label="最近的串口日志"></div>
+        <form id="command-form"><span class="prompt mono" aria-hidden="true">&gt;</span><label class="sr" for="command">串口指令</label><input id="command" maxlength="79" placeholder="输入串口指令，例如 help" autocomplete="off" spellcheck="false" disabled><button id="send" disabled>发送</button></form>
+      </section>
+    </section>
+    <section id="history" hidden><div class="titlebar"><div><h1>采集记录</h1><p>每次串口连接单独保存，可导出带时间戳的原始回传与测量值。</p></div></div>
+      <div class="panel"><div class="panel-head"><h2>本机记录</h2><span class="panel-code" id="history-count">0 次连接</span></div><div id="sessions"></div></div>
+    </section>
+    <footer><span>Sonaria</span><span>数据保存在当前浏览器</span></footer>
+  </main>
+</body></html>
