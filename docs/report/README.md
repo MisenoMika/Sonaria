@@ -14,7 +14,7 @@ xelatex -interaction=nonstopmode -halt-on-error report.tex
 pdftotext -layout report.pdf -
 ```
 
-组号、成员与日期在 `report.tex` 中设置。正文依次位于 `sections/` 下的 `front.tex`、`introduction.tex`、`method.tex`、`results.tex`、`conclusion.tex` 和 `appendix.tex`。系统框图、模式切换图和接线图使用 `figures/` 中的 TikZ 源文件。图 3 和图 4 可在装有 NumPy、Matplotlib 和思源黑体的环境中运行以下脚本重新生成。
+组号、成员、日期与报告版本号在 `report.tex` 中设置。正文依次位于 `sections/` 下的 `front.tex`、`introduction.tex`、`method.tex`、`results.tex`、`conclusion.tex` 和 `appendix.tex`。系统框图、模式切换图和接线图使用 `figures/` 中的 TikZ 源文件。图 3 和图 4 可在装有 NumPy、Matplotlib 和思源黑体的环境中运行以下脚本重新生成。
 
 ```sh
 python figures/capture_plots.py
