@@ -1,14 +1,18 @@
-\clearpage
+\FloatBarrier
 \appendix
 \section{接线与实现索引}
-\begin{center}
+
+\begin{figure}[!htb]
+\centering
 \resizebox{.92\linewidth}{!}{\input{figures/wiring}}
-\captionof{figure}{ESP32-S3 与 INMP441 麦克风、SSD1351 显示模块的引脚连接。麦克风接 3.3 V 电源并使用左时隙。带稳压电路的 Waveshare OLED 模块接 5 V 电源，采用四线 SPI。两个模块与开发板共地。}\label{fig:wiring}
-\end{center}
+\caption{ESP32-S3 与 INMP441 麦克风、SSD1351 显示模块的引脚连接。麦克风接 3.3 V 电源并使用左时隙。带稳压电路的 Waveshare OLED 模块接 5 V 电源，采用四线 SPI。两个模块与开发板共地。}\label{fig:wiring}
+\end{figure}
+
 图~\ref{fig:wiring} 依据模块引脚标识和实验接线记录绘制，本次实验未留整机照片。麦克风时序与电平见器件手册~\cite{mic}，显示接口与供电要求见模块资料~\cite{screen}。
 
-\begin{center}
-\captionof{table}{三模式固件的主要源文件与函数。}\label{tab:code}
+\begin{table}[!htb]
+\centering
+\caption{三模式固件的主要源文件与函数。}\label{tab:code}
 {\small\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}\toprule
 源码文件 & 函数及作用\\\midrule
 \code{practice_main.c} & \code{app_main} 读入采样块、执行队列中的模式命令。\\
@@ -22,10 +26,11 @@
 \code{sweep_demo.c} & \code{sweep_demo_errors} 对齐全段并返回编辑距离。\\
 \code{practice_display.c} & 接收最新界面状态，调度 OLED 刷新。\\\bottomrule
 \end{tabularx}}
-\end{center}
+\end{table}
+
 表~\ref{tab:code} 首行位于 \code{main/}，其余在 \code{components/} 下，按音频输入、音高分析、演奏和显示分目录组织。正式实验以 \code{practice} 为构建入口，包含三个可切换的运行模式。另有 \code{tuner} 构建入口，可独立测试实时调音。实际运行的音高算法配置为 \code{mono}。
 
-\clearpage
+\FloatBarrier
 \section{复现实验与数据来源}
 \lead{主机数字回放} 随报告提供的 \code{data/measurement-records.zip} 保存了实验输入。将其中的 \code{experiments/fixtures/} 按原目录层级解压到项目源码根目录，即可得到 23 组 WAV 音频及配套的 JSON 音符标注。钢琴音色取自 GeneralUser GS~\cite{piano}。
 

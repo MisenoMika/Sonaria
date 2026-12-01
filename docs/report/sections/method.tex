@@ -1,14 +1,16 @@
 \section{系统与方法}
 \subsection{信号采集与处理}
 图~\ref{fig:system} 给出了声学测试的信号路径。主机根据 MIDI 音高和音符时长生成参考音频，经 USB 声卡和外置扬声器播放。INMP441 麦克风采集声音，ESP32-S3 读取数字样本、估计基频、跟踪音高并识别演奏事件，随后通过 SPI 将结果发送至 SSD1351 显示屏。主机通过串口发送模式指令并保存诊断记录。数字回放实验则将参考音频的样本直接输入主机上的同一套 C 算法，以控制输入波形和采样起点。
-\begin{center}
+
+\begin{figure}[!htb]
+\centering
 \resizebox{.99\linewidth}{!}{\input{figures/system}}
-\captionof{figure}{声学测试中的音频播放、采集、处理与显示路径。}\label{fig:system}
-\end{center}
+\caption{声学测试中的音频播放、采集、处理与显示路径。}\label{fig:system}
+\end{figure}
+
 INMP441 的 L/R 引脚接地，采集程序读取每个 I²S 立体声帧的左时隙。将 32 位有符号字算术右移 8 位得到 PCM24，再除以 $2^{23}$，得到以数字满量程（FS）为基准的归一化样本 $x[n]$。采样率 $F_s=16\,000$ Hz，帧长 $N=1024$ 点，对应 64 ms。帧移 $H$ 为相邻帧起点间的采样点数，每帧保留前一帧的 $N-H$ 个样本，更新间隔为 $H/F_s$。
 
 系统使用 ESP-IDF 的 I²S 驱动采样，由 FreeRTOS 调度显示与串口任务。主循环持续采样并更新音高和演奏状态。显示任务从容量为 1 的队列读取最新状态。当屏幕刷新慢于状态更新时，新状态会覆盖队列中尚未显示的状态。
-\clearpage
 
 \subsection{基于差分函数的基频估计}
 在第 $m$ 帧令 $x_m[i]=x[mH+i]$。首先计算去均值均方根
@@ -40,12 +42,14 @@ P(\tau)=\frac{2\sum_j u_jv_j}{\sum_j (u_j^2+v_j^2)}.
 \label{eq:bass}
 \end{equation}
 分母为零时取 $P=0$。分组求和衰减较高频率的分量。当 $P\ge0.90$ 时，检测器接受该候选周期，并将 $P$ 作为候选音得分传给跟踪器。其余情况沿用基线算法的判据和得分 $q$。两版均按式~\eqref{eq:frequency} 对宽带差分函数插值以估计频率。$q$ 与 $P$ 均为无量纲量。
-\clearpage
 
 \subsection{跨帧确认与演奏反馈}
 将基频估计转换为连续 MIDI 音高 $m_f=69+12\log_2(\hat f/440)$，再取最近整数 $M$ 确定音名。对应的参考频率为 $f_M=440\,2^{(M-69)/12}$。音分偏差为 $1200\log_2(\hat f/f_M)$，正值表示偏高，负值表示偏低。跟踪器在连续 $K$ 帧的候选音名相同且各帧得分均达到 0.90 时确认新音。同音的维持门限为 0.85。积累三帧有效频率估计后取其中位数，信号短时丢失时保留上一次确认结果。各模式的确认与保持参数见表~\ref{tab:tracking}。
-\begin{center}
-\captionof{table}{三种模式的采样与跟踪参数。首末候选间隔 $(K-1)H/F_s$ 从首个满足确认条件的候选帧起算。}\label{tab:tracking}
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{三种模式的采样与跟踪参数。首末候选间隔 $(K-1)H/F_s$ 从首个满足确认条件的候选帧起算。}\label{tab:tracking}
 \begin{tabular}{lrrrr}\toprule
 \multicolumn{5}{l}{采样率 16 kHz，帧长 1024 点，差分比较窗 512 点，频带 80--2000 Hz}\\
 \multicolumn{5}{l}{标准差分门限 0.15，新音确认门限 0.90，同音维持门限 0.85}\\\midrule
@@ -53,11 +57,14 @@ P(\tau)=\frac{2\sum_j u_jv_j}{\sum_j (u_j^2+v_j^2)}.
 实时调音、扫音 & 256 点／16 ms & 2 & 16 ms & 48 ms\\
 逐音跟谱 & 512 点／32 ms & 4 & 96 ms & 128 ms\\\bottomrule
 \end{tabular}
-\end{center}
-\begin{center}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
 \resizebox{.96\linewidth}{!}{\input{figures/modes}}
-\captionof{figure}{固件的运行模式与串口切换流程。}\label{fig:modes}
-\end{center}
+\caption{固件的运行模式与串口切换流程。}\label{fig:modes}
+\end{figure}
+
 \lead{实时调音} 通过 \code{mode live} 选择调音模式。系统逐帧更新跟踪状态（空闲、待确认、已确认或短时保持），并显示当前音名、频率及音分偏差。
 \lead{逐音跟谱} 通过 \code{mode practice} 进入跟谱模式并选曲启动。为区分持续音与同音重弹，系统每 64 个新样本计算一次均方根幅值（RMS），得到时间分辨率为 4 ms 的包络。静音至少 32 ms 后包络回升至幅值门限时，记录起音候选。另一种起音判据是包络降至近期峰值 $P_0$ 的一半或以下并持续至少 8 ms，随后回升至 $0.60P_0$ 或谷值的 2 倍，同时达到幅值门限。当前帧的候选音名与跟踪器确认的音名一致时，可生成新音事件。同音重弹还要求两次事件之间出现起音候选，本次事件距该起音 64 至 500 ms，距前一事件至少 100 ms。事件音名与当前谱位匹配时推进一位。遇到错音时累计错误数，并在当前谱位等待纠正。
 \lead{整段扫音} 在 \code{mode demo} 模式下，系统依次记录已确认的音名变化，包括错音。参考序列为 C3 至 C6 的 22 个白键，方向由首音推断或由操作者指定。记录满 22 音、收到停止命令，或首次确认后连续 1.5 s 无新音时，系统结束记录并评分。记识别序列与参考序列之间的编辑距离为 $e$，即完成替换、插入和删除所需的最少操作总数，则百分制得分为 $100(22-e)/22$。若共记录 $n\ge2$ 个音，首末确认时刻分别为 $t_1$ 和 $t_n$，则换音速率为 $(n-1)/(t_n-t_1)$。
