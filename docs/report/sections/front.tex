@@ -1,0 +1,19 @@
+\thispagestyle{empty}
+\noindent{\sffamily\large 电路、信号与系统 \hfill 实验 4}
+\vspace{12mm}
+\par\noindent{\color{water}\rule{\linewidth}{1.1pt}}
+\par\noindent{\sffamily\bfseries\fontsize{32}{40}\selectfont Sonaria}
+\par\noindent{\sffamily\bfseries\fontsize{20}{30}\selectfont 基于 ESP32-S3 的单音音高识别\\与演奏反馈系统}
+\par\vspace{5mm}\noindent{\large 实验报告}
+\par\vspace{8mm}
+\begin{tabular}{@{}ll@{}}
+组号 & \reportgroup\\
+成员姓名与学号 & \reportmemberone\\
+ & \reportmembertwo\\
+报告日期与版本 & \reportdate\quad · \quad\reportversion\\
+\end{tabular}
+\par\vspace{9mm}
+\noindent{\sffamily\bfseries\large 摘要}\par
+调音需要知道偏高或偏低了多少，逐音练习需要分辨同音重弹，整段扫音还需要指出漏掉的琴键。本系统从 INMP441 数字麦克风读取声音，在 ESP32-S3 上以周期差分估计基频，通过跨帧确认得到稳定音名，再按所选模式输出调音、谱位或扫音结果。参考音频经 USB 声卡和扬声器播放，麦克风与显示屏均接在开发板上。基线固件对五个稳态音各测试 10 次，50 次均确认了正确音名。连续 49 音换音实验中，四档时长合计命中 538/588。短钢琴低音的主要困难出现在从候选频率到确认音名的环节。增加低频带周期复核后，一段实录下行的确认数由 3/6 增至 6/6，独立声学扫音中五个低音的命中数由 9/30 增至 22/30。逐帧记录可解释复核起作用的时刻，独立播放仍出现漏音和环境声误触发。小组另用在线网页钢琴作人工按键验证。声源到屏幕的端到端延迟尚无同步录像测值。
+\par\medskip\noindent\textbf{关键词}\quad 单音音高估计；YIN；嵌入式实时处理；同音重弹；声学回放
+\clearpage

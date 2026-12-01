@@ -1,0 +1,13 @@
+{
+  "firmware_sha256": "91f96c2039d8c09f7efbd44ef5508a606cc2a81ea6f0fc124f8284db50c8c8dc",
+  "audio_target": "alsa_output.usb-JCALLY_CS43131_HIFI_Audio_5000000001-01.analog-stereo",
+  "volume": "Volume: front-left: 22938 /  35% / -27.36 dB,   front-right: 22938 /  35% / -27.36 dB\n        balance 0.00\n",
+  "baud": 115200,
+  "detector_sha256": "2521fc3fe57a6813ce00e500f1069def4975b0b92eb669c686bc905fc1c5def0",
+  "fixture_sha256": {
+    "E_down": "8a058927f69fcc092467d5b82bc1039f1b6feb8d9c77ba81594969df3eba4e28",
+    "E_up": "96281c971e70f8028ce65599c246bdfc502bcf916bdacb4d9b61236be3962220",
+    "C_80": "0a567a5b5daac96a348f7aa23495b7e700bf4bc9e9428831241b34772aa772d4",
+    "F_noise": "ecc2e287852c93d24764ac4fceeea50b5982d3f012c1c33a869fe3c5c87c853c"
+  }
+}

@@ -1,0 +1,238 @@
+20261130-204447-board-analysis/E_down-01
+DEMO NOTES C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3
+DEMO ERROR type=MISSING expected_pos=18 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C3 actual=--
+
+20261130-204447-board-analysis/E_down-02
+DEMO NOTES C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3
+DEMO ERROR type=MISSING expected_pos=18 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C3 actual=--
+
+20261130-204447-board-analysis/E_down-03
+DEMO NOTES C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3
+DEMO ERROR type=MISSING expected_pos=18 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C3 actual=--
+
+20261130-204447-board-analysis/E_missing-01
+DEMO NOTES D3 C#3
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=5 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=6 actual_pos=0 expected=A3 actual=--
+DEMO ERROR type=MISSING expected_pos=7 actual_pos=0 expected=B3 actual=--
+DEMO ERROR type=MISSING expected_pos=8 actual_pos=0 expected=C4 actual=--
+DEMO ERROR type=MISSING expected_pos=9 actual_pos=0 expected=D4 actual=--
+DEMO ERROR type=MISSING expected_pos=10 actual_pos=0 expected=E4 actual=--
+DEMO ERROR type=MISSING expected_pos=11 actual_pos=0 expected=F4 actual=--
+DEMO ERROR type=MISSING expected_pos=12 actual_pos=0 expected=G4 actual=--
+DEMO ERROR type=MISSING expected_pos=13 actual_pos=0 expected=A4 actual=--
+DEMO ERROR type=MISSING expected_pos=14 actual_pos=0 expected=B4 actual=--
+DEMO ERROR type=MISSING expected_pos=15 actual_pos=0 expected=C5 actual=--
+DEMO ERROR type=MISSING expected_pos=16 actual_pos=0 expected=D5 actual=--
+DEMO ERROR type=MISSING expected_pos=17 actual_pos=0 expected=E5 actual=--
+DEMO ERROR type=MISSING expected_pos=18 actual_pos=0 expected=F5 actual=--
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=G5 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=A5 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=B5 actual=--
+DEMO ERROR type=WRONG expected_pos=22 actual_pos=2 expected=C6 actual=C#3
+
+20261130-204447-board-analysis/E_missing-02
+DEMO NOTES G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+
+20261130-204447-board-analysis/E_missing-03
+DEMO NOTES C3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+
+20261130-204447-board-analysis/E_up-01
+DEMO NOTES G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+
+20261130-204447-board-analysis/E_up-02
+DEMO NOTES A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 F5 G3 G2 G#3 E3 G#3
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=5 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=16 actual_pos=0 expected=D5 actual=--
+DEMO ERROR type=WRONG expected_pos=17 actual_pos=11 expected=E5 actual=F5
+DEMO ERROR type=WRONG expected_pos=18 actual_pos=12 expected=F5 actual=G3
+DEMO ERROR type=WRONG expected_pos=19 actual_pos=13 expected=G5 actual=G2
+DEMO ERROR type=WRONG expected_pos=20 actual_pos=14 expected=A5 actual=G#3
+DEMO ERROR type=WRONG expected_pos=21 actual_pos=15 expected=B5 actual=E3
+DEMO ERROR type=WRONG expected_pos=22 actual_pos=16 expected=C6 actual=G#3
+
+20261130-204447-board-analysis/E_up-03
+DEMO NOTES B2 D3
+DEMO ERROR type=WRONG expected_pos=1 actual_pos=1 expected=C3 actual=B2
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=5 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=6 actual_pos=0 expected=A3 actual=--
+DEMO ERROR type=MISSING expected_pos=7 actual_pos=0 expected=B3 actual=--
+DEMO ERROR type=MISSING expected_pos=8 actual_pos=0 expected=C4 actual=--
+DEMO ERROR type=MISSING expected_pos=9 actual_pos=0 expected=D4 actual=--
+DEMO ERROR type=MISSING expected_pos=10 actual_pos=0 expected=E4 actual=--
+DEMO ERROR type=MISSING expected_pos=11 actual_pos=0 expected=F4 actual=--
+DEMO ERROR type=MISSING expected_pos=12 actual_pos=0 expected=G4 actual=--
+DEMO ERROR type=MISSING expected_pos=13 actual_pos=0 expected=A4 actual=--
+DEMO ERROR type=MISSING expected_pos=14 actual_pos=0 expected=B4 actual=--
+DEMO ERROR type=MISSING expected_pos=15 actual_pos=0 expected=C5 actual=--
+DEMO ERROR type=MISSING expected_pos=16 actual_pos=0 expected=D5 actual=--
+DEMO ERROR type=MISSING expected_pos=17 actual_pos=0 expected=E5 actual=--
+DEMO ERROR type=MISSING expected_pos=18 actual_pos=0 expected=F5 actual=--
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=G5 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=A5 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=B5 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C6 actual=--
+
+20261130-204447-board-analysis/E_wrong-01
+DEMO NOTES G#2 A2
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=5 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=6 actual_pos=0 expected=A3 actual=--
+DEMO ERROR type=MISSING expected_pos=7 actual_pos=0 expected=B3 actual=--
+DEMO ERROR type=MISSING expected_pos=8 actual_pos=0 expected=C4 actual=--
+DEMO ERROR type=MISSING expected_pos=9 actual_pos=0 expected=D4 actual=--
+DEMO ERROR type=MISSING expected_pos=10 actual_pos=0 expected=E4 actual=--
+DEMO ERROR type=MISSING expected_pos=11 actual_pos=0 expected=F4 actual=--
+DEMO ERROR type=MISSING expected_pos=12 actual_pos=0 expected=G4 actual=--
+DEMO ERROR type=MISSING expected_pos=13 actual_pos=0 expected=A4 actual=--
+DEMO ERROR type=MISSING expected_pos=14 actual_pos=0 expected=B4 actual=--
+DEMO ERROR type=MISSING expected_pos=15 actual_pos=0 expected=C5 actual=--
+DEMO ERROR type=MISSING expected_pos=16 actual_pos=0 expected=D5 actual=--
+DEMO ERROR type=MISSING expected_pos=17 actual_pos=0 expected=E5 actual=--
+DEMO ERROR type=MISSING expected_pos=18 actual_pos=0 expected=F5 actual=--
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=G5 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=A5 actual=--
+DEMO ERROR type=WRONG expected_pos=21 actual_pos=1 expected=B5 actual=G#2
+DEMO ERROR type=WRONG expected_pos=22 actual_pos=2 expected=C6 actual=A2
+
+20261130-204447-board-analysis/E_wrong-02
+DEMO NOTES A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=5 actual_pos=0 expected=G3 actual=--
+
+20261130-204447-board-analysis/E_wrong-03
+DEMO NOTES C3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=5 actual_pos=0 expected=G3 actual=--
+
+bass-baseline-20261130-212745/E_down-01
+DEMO NOTES B2 A#2 A2 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3 G3 F3
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=1 expected=-- actual=B2
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=2 expected=-- actual=A#2
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=3 expected=-- actual=A2
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C3 actual=--
+
+bass-baseline-20261130-212745/E_down-02
+DEMO NOTES C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3 G3
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C3 actual=--
+
+bass-baseline-20261130-212745/E_down-03
+DEMO NOTES C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3 G3 F3
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C3 actual=--
+
+bass-baseline-20261130-212745/E_up-01
+DEMO NOTES F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+
+bass-baseline-20261130-212745/E_up-02
+DEMO NOTES C3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 F2
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=20 expected=-- actual=F2
+
+bass-baseline-20261130-212745/E_up-03
+DEMO NOTES F#2
+DEMO ERROR type=MISSING expected_pos=1 actual_pos=0 expected=C3 actual=--
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=4 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=5 actual_pos=0 expected=G3 actual=--
+DEMO ERROR type=MISSING expected_pos=6 actual_pos=0 expected=A3 actual=--
+DEMO ERROR type=MISSING expected_pos=7 actual_pos=0 expected=B3 actual=--
+DEMO ERROR type=MISSING expected_pos=8 actual_pos=0 expected=C4 actual=--
+DEMO ERROR type=MISSING expected_pos=9 actual_pos=0 expected=D4 actual=--
+DEMO ERROR type=MISSING expected_pos=10 actual_pos=0 expected=E4 actual=--
+DEMO ERROR type=MISSING expected_pos=11 actual_pos=0 expected=F4 actual=--
+DEMO ERROR type=MISSING expected_pos=12 actual_pos=0 expected=G4 actual=--
+DEMO ERROR type=MISSING expected_pos=13 actual_pos=0 expected=A4 actual=--
+DEMO ERROR type=MISSING expected_pos=14 actual_pos=0 expected=B4 actual=--
+DEMO ERROR type=MISSING expected_pos=15 actual_pos=0 expected=C5 actual=--
+DEMO ERROR type=MISSING expected_pos=16 actual_pos=0 expected=D5 actual=--
+DEMO ERROR type=MISSING expected_pos=17 actual_pos=0 expected=E5 actual=--
+DEMO ERROR type=MISSING expected_pos=18 actual_pos=0 expected=F5 actual=--
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=G5 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=A5 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=B5 actual=--
+DEMO ERROR type=WRONG expected_pos=22 actual_pos=1 expected=C6 actual=F#2
+
+bass-optimized-20261130-213003/E_down-01
+DEMO NOTES C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 G3 F3 E3 C3
+DEMO ERROR type=MISSING expected_pos=17 actual_pos=0 expected=A3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+
+bass-optimized-20261130-213003/E_down-02
+DEMO NOTES G2 A2 G#2 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3 G3 F3
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=1 expected=-- actual=G2
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=2 expected=-- actual=A2
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=3 expected=-- actual=G#2
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=MISSING expected_pos=21 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=22 actual_pos=0 expected=C3 actual=--
+
+bass-optimized-20261130-213003/E_down-03
+DEMO NOTES C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4 C4 B3 A3 G3 D3 C3
+DEMO ERROR type=MISSING expected_pos=19 actual_pos=0 expected=F3 actual=--
+DEMO ERROR type=MISSING expected_pos=20 actual_pos=0 expected=E3 actual=--
+
+bass-optimized-20261130-213003/E_up-01
+DEMO NOTES C3 D3 E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+
+bass-optimized-20261130-213003/E_up-02
+DEMO NOTES C3 D3 E3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6
+
+bass-optimized-20261130-213003/E_up-03
+DEMO NOTES C3 F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 F#2
+DEMO ERROR type=MISSING expected_pos=2 actual_pos=0 expected=D3 actual=--
+DEMO ERROR type=MISSING expected_pos=3 actual_pos=0 expected=E3 actual=--
+DEMO ERROR type=EXTRA expected_pos=0 actual_pos=21 expected=-- actual=F#2
+

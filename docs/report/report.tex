@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,graphicx,xcolor}
+\usepackage{tikz,titlesec,caption,fancyhdr}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[unicode,hidelinks]{hyperref}
+\setmainfont[ItalicFeatures={FakeSlant=.16},ItalicFont={Source Han Serif CN}]{Source Han Serif CN}
+\setsansfont{Source Han Sans CN}
+\setmonofont[Scale=.88]{DejaVu Sans Mono}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\setlength{\parindent}{2em}
+\setlength{\parskip}{.23em}
+\linespread{1.16}
+\raggedbottom
+\definecolor{ink}{HTML}{183840}
+\definecolor{water}{HTML}{176878}
+\definecolor{pale}{HTML}{ECF4F4}
+\definecolor{muted}{HTML}{53656B}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{1.0em}{.45em}
+\titlespacing*{\subsection}{0pt}{.8em}{.35em}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考资料}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=5pt,hypcap=false}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily Sonaria\, /\, 单音音高识别与演奏反馈}
+\fancyhead[R]{\small\sffamily 电路、信号与系统 · 实验 4}
+\fancyfoot[C]{\small\thepage}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\quad}
+\newcommand{\reportgroup}{G021}
+\newcommand{\reportmemberone}{邓淳天\quad SUAT25000185}
+\newcommand{\reportmembertwo}{周文康\quad SUAT（学号待补全）}
+\newcommand{\reportdate}{2026 年 12 月 1 日}
+\newcommand{\reportversion}{1.0 工作稿}
+\hypersetup{pdftitle={Sonaria：基于 ESP32-S3 的单音音高识别与演奏反馈系统},pdfauthor={G021 邓淳天、周文康},pdfsubject={电路、信号与系统实验 4}}
+\begin{document}
+\input{sections/front}
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/results}
+\input{sections/conclusion}
+\input{sections/appendix}
+\end{document}

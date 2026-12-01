@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\filldraw[fill=pale,draw=water,rounded corners=2pt] (-7,0) rectangle (-4.65,-4.05);
+\filldraw[fill=pale,draw=water,rounded corners=2pt] (-2.05,0) rectangle (2.05,-4.05);
+\filldraw[fill=pale,draw=water,rounded corners=2pt] (4.65,0) rectangle (7,-4.05);
+\node at (-5.83,-.37) {\textbf{INMP441}};
+\node at (0,-.37) {\textbf{ESP32-S3-DevKitC-1}};
+\node at (5.83,-.37) {\textbf{OLED 模块}};
+\foreach \y/\pin/\gpio in {-.95/VDD/3V3,-1.43/GND/GND,-1.91/SCK/GPIO4,-2.39/WS/GPIO5,-2.87/SD/GPIO6,-3.35/{L/R}/GND}{
+  \node[anchor=east] at (-4.70,\y) {\pin};
+  \draw[water,thick] (-4.65,\y)--(-2.05,\y);
+  \node[anchor=west] at (-2.0,\y) {\gpio};
+}
+\foreach \y/\gpio/\pin in {-.95/5V/VCC,-1.43/GND/GND,-1.91/GPIO11/DIN,-2.39/GPIO12/CLK,-2.87/GPIO10/CS,-3.35/GPIO9/DC,-3.83/GPIO8/RST}{
+  \node[anchor=east] at (2.0,\y) {\gpio};
+  \draw[water,thick] (2.05,\y)--(4.65,\y);
+  \node[anchor=west] at (4.70,\y) {\pin};
+}
+\end{tikzpicture}

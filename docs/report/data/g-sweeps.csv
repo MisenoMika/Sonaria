@@ -1,0 +1,7 @@
+case,repeat,direction,detected,errors,expected_errors,accuracy,rate,sequence_exact,matches_reference
+G_sine_down,1,DOWN,22,0,0,100.0,3.31,True,True
+G_sine_down,2,DOWN,22,0,0,100.0,3.31,True,True
+G_sine_down,3,DOWN,22,2,0,90.9,3.29,False,False
+G_sine_up,1,UP,22,0,0,100.0,3.35,True,True
+G_sine_up,2,UP,22,0,0,100.0,3.35,True,True
+G_sine_up,3,UP,21,1,0,95.5,3.19,False,False

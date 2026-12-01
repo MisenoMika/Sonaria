@@ -1,0 +1,22 @@
+case,repeat,samples,yin_frequency,integer_period,interpolated_period,events,reference_hz,error_cents,matches_reference,hits,total,median_delay_ms,sequence_exact,outside_confirmed_frames,mae_cents,max_abs_cents,alignment,alignment_correlation,offset_samples,compute_us_median,wrong_confirmed_frames,position,errors,complete,expected_errors,direction,detected,accuracy,rate
+A1_yin,1,41600,440.005402,36,36.3631897,1,440.0,0.0212547021006393,True,,,,,,,,,,,,,,,,,,,,
+A2_reattack,1,43520,262.927979,61,60.8531647,2,261.6255653005986,8.596977754936285,True,,,,,,,,,,,,,,,,,,,,
+B_48,1,,,,,,,,,1,1,60.0,True,1,0.0028764993921394236,0.0028764993921394236,exact PCM index,,0,,0,,,,,,,,
+B_60,1,,,,,,,,,1,1,44.0,True,2,0.0028764993921394236,0.0028764993921394236,exact PCM index,,0,,0,,,,,,,,
+B_69,1,,,,,,,,,1,1,44.0,True,3,0.019673002415788284,0.019673002415788284,exact PCM index,,0,,0,,,,,,,,
+B_72,1,,,,,,,,,1,1,44.0,True,3,0.030209864201441058,0.030209864201441058,exact PCM index,,0,,0,,,,,,,,
+B_84,1,,,,,,,,,1,1,44.0,True,3,0.3088953900645807,0.3088953900645807,exact PCM index,,0,,0,,,,,,,,
+C_100,1,,,,,,,,,49,49,68.0,True,2,7.480521241432736,10.237510679339923,exact PCM index,,0,,53,,,,,,,,
+C_150,1,,,,,,,,,49,49,68.0,True,2,7.166626279130645,9.792990786649176,exact PCM index,,0,,54,,,,,,,,
+C_200,1,,,,,,,,,49,49,68.0,True,2,5.9169866927257715,9.22152185683226,exact PCM index,,0,,54,,,,,,,,
+C_80,1,,,,,,,,,49,49,76.0,True,2,7.494699687649827,10.512951124603463,exact PCM index,,0,,48,,,,,,,,
+D_normal,1,,,,,,,,True,,42,,True,,,,,,,,,42,0,True,0,,,,
+D_reattack,1,,,,,,,,True,,42,,True,,,,,,,,,42,0,True,0,,,,
+D_wrong,1,,,,,,,,True,,42,,True,,,,,,,,,42,1,True,1,,,,
+E_down,1,,,,,,,,True,,,,True,,,,,,,,,,0,,0,DOWN,22,100.0,6.6
+E_missing,1,,,,,,,,True,,,,True,,,,,,,,,,1,,1,UP,21,95.5,6.76
+E_up,1,,,,,,,,True,,,,True,,,,,,,,,,0,,0,UP,22,100.0,6.73
+E_wrong,1,,,,,,,,True,,,,True,,,,,,,,,,1,,1,UP,22,95.5,6.73
+F_noise,1,,,,,,,,,49,49,76.0,True,2,7.432715518186256,11.481988684801136,exact PCM index,,0,,46,,,,,,,,
+F_overlap,1,,,,,,,,,49,49,72.0,True,2,7.223190798920173,11.379364039626257,exact PCM index,,0,,51,,,,,,,,
+F_quiet,1,,,,,,,,,49,49,68.0,True,2,7.479520431515571,10.235866127168887,exact PCM index,,0,,52,,,,,,,,

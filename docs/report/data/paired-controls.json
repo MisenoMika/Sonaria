@@ -1,0 +1,20 @@
+[
+  {
+    "name": "F_noise",
+    "correlation": 0.8814798004822489,
+    "offset": 1536,
+    "baseline": 18,
+    "optimized": 18,
+    "equal_confirmed_labels_frames": 119,
+    "active_frames": 119
+  },
+  {
+    "name": "C_80",
+    "correlation": 0.9003607430498421,
+    "offset": 1536,
+    "baseline": 19,
+    "optimized": 19,
+    "equal_confirmed_labels_frames": 95,
+    "active_frames": 95
+  }
+]

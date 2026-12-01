@@ -1,0 +1,3 @@
+case,repeat,samples,yin_frequency,integer_period,interpolated_period,events,reference_hz,error_cents,matches_reference
+A1_yin,1,48000,439.922699,36,36.3700256,1,440.0,-0.30417700037344453,True
+A2_reattack,1,48000,264.325195,61,60.531498,2,261.6255653005986,17.772507442104104,True
