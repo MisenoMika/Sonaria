@@ -27,6 +27,7 @@ typedef struct
     int midi;
     float frequency, cents;
     uint64_t sample;
+    uint64_t onset_sample; // 0 when no fresh envelope attack preceded this event.
     practice_articulation_t articulation;
 } practice_note_event_t;
 typedef struct

@@ -104,7 +104,7 @@ void app_main(void)
     publish_view();
     i2s_chan_handle_t rx = init_microphone();
     unsigned warmup = WARMUP_FRAMES, report_count = 0;
-    uint64_t last_attack = 0, sample_index = 0;
+    uint64_t last_attack = 0, sample_index = 0, last_frame_report = 0;
     float block_energy = 0;
     pitch_tracking_state_t previous = TRACK_IDLE;
     int previous_midi = -1;
@@ -116,12 +116,15 @@ void app_main(void)
             if (practice_control_command(&control, command.line, emit, NULL))
             {
                 sample_index = 0;
+                last_frame_report = 0;
                 block_energy = 0;
                 report_count = 0;
                 previous = TRACK_IDLE;
                 previous_midi = -1;
                 last_attack = control.engine.events.attack_sample;
                 publish_view();
+                if (control.telemetry)
+                    practice_control_command(&control, "status", emit, NULL);
             }
         }
         size_t bytes = 0;
@@ -164,6 +167,17 @@ void app_main(void)
                                          &event, &result))
                 continue;
             int64_t compute = esp_timer_get_time() - start;
+            if (control.telemetry && (sample_index - last_frame_report >= SAMPLE_RATE_HZ / 10 || event))
+            {
+                const tuner_result_t *pitch = &control.engine.pitch;
+                char note[8];
+                practice_note_name(pitch->pitch.status == PITCH_VALID ? pitch->note.midi : -1,
+                                   note, sizeof note);
+                printf("FRAME sample=%" PRIu64 " note=%s hz=%.2f dbfs=%.1f compute_us=%" PRId64 "\n",
+                       sample_index, note, pitch->pitch.frequency_hz,
+                       20.0f * log10f(fmaxf(pitch->raw.rms, 1e-12f)), compute);
+                last_frame_report = sample_index;
+            }
             if (control.mode != PRACTICE_MODE_SCORE)
                 publish_view();
             if (control.mode == PRACTICE_MODE_DEMO && control.demo.complete)

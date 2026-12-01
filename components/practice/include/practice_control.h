@@ -14,6 +14,8 @@ typedef struct
     practice_engine_t engine;
     practice_mode_t mode;
     bool debug;
+    bool telemetry;
+    uint32_t run_id;
     sweep_demo_t demo;
     sweep_direction_t demo_direction;
 } practice_control_t;

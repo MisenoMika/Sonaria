@@ -227,10 +227,11 @@ int main(void)
     practice_control_init(&ctrl);
     CHECK(ctrl.engine.session.state == PRACTICE_READY &&
           strcmp(ctrl.engine.session.score->id, "mary") == 0 && !ctrl.debug);
-    CHECK(!command("help") && lines == 13);
+    CHECK(!command("help") && lines == 15);
     const char *expected_commands[] = {"help", "list",      "select <id>",  "start",
                                        "stop", "restart",   "debug on",     "debug off",
-                                       "mode", "mode live", "mode practice", "mode demo"};
+                                       "mode", "mode live", "mode practice", "mode demo",
+                                       "status", "telemetry on|off"};
     for (size_t i = 0; i < sizeof expected_commands / sizeof expected_commands[0]; ++i)
         CHECK(strstr(captured, expected_commands[i]));
     CHECK(ctrl.engine.session.state == PRACTICE_READY && !ctrl.debug);
@@ -313,6 +314,20 @@ int main(void)
     lines = 0;
     event(60, 0);
     CHECK(lines == 1 && strstr(last, "DEBUG event"));
+    reset();
+    CHECK(!command("telemetry on") && strstr(last, "telemetry=1"));
+    tone(261.6256f, 500, .05f);
+    CHECK(strstr(last, "EVENT song=test index=1 expected=C4 actual=C4 correct=1 wrong=0"));
+    CHECK(strstr(last, "onset=0 result=correct"));
+    uint64_t samples = ctrl.engine.events.samples;
+    CHECK(!command("status") && strstr(last, "correct=1 wrong=0 total=3"));
+    CHECK(ctrl.engine.events.samples == samples);
+    tone(0, 150, 0);
+    tone(293.6648f, 500, .05f);
+    CHECK(strstr(last, "actual=D4 correct=1 wrong=1") && strstr(last, "result=wrong"));
+    CHECK(ctrl.engine.session.last_event.onset_sample > samples);
+    CHECK(ctrl.engine.session.last_event.onset_sample < ctrl.engine.session.last_event.sample);
+    CHECK(!command("telemetry off") && strstr(last, "telemetry=0"));
     puts("Practice session, audio events, commands and screen passed");
     return 0;
 }

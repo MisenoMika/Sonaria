@@ -6,6 +6,8 @@
 void practice_control_init(practice_control_t *c)
 {
     c->debug = false;
+    c->telemetry = false;
+    c->run_id = 0;
     c->demo_direction = SWEEP_AUTO;
     sweep_demo_start(&c->demo, SWEEP_AUTO);
     c->mode = PRACTICE_MODE_SCORE;
@@ -39,6 +41,25 @@ bool practice_control_sample(practice_control_t *c, float sample, bool *has_even
     return practice_engine_sample(&c->engine, sample, has_event, result);
 }
 static void reply(practice_emit_fn emit, void *ctx, const char *text) { emit(text, ctx); }
+static void report_status(const practice_control_t *c, practice_emit_fn emit, void *ctx)
+{
+    static const char *const states[] = {"ready", "active", "stopped", "complete"};
+    const practice_session_t *s = &c->engine.session;
+    const bool demo = c->mode == PRACTICE_MODE_DEMO;
+    const bool live = c->mode == PRACTICE_MODE_LIVE;
+    char out[256];
+    snprintf(out, sizeof out,
+             "STATUS v=1 mode=%s state=%s song=%s correct=%zu wrong=%zu total=%zu"
+             " detected=%u sweep_total=%d sweep_errors=%u direction=%s run=%" PRIu32
+             " debug=%d telemetry=%d sample_rate=%d",
+             demo ? "demo" : live ? "live" : "practice",
+             demo ? (c->demo.complete ? "complete" : "active") : live ? "active" : states[s->state],
+             s->score->id, s->position, s->errors, s->score->count,
+             c->demo.count, SWEEP_NOTE_COUNT, c->demo.errors,
+             sweep_demo_direction_name(c->demo_direction), c->run_id, c->debug, c->telemetry,
+             PITCH_SAMPLE_RATE);
+    reply(emit, ctx, out);
+}
 bool practice_control_command(practice_control_t *c, const char *line, practice_emit_fn emit,
                               void *ctx)
 {
@@ -78,10 +99,20 @@ bool practice_control_command(practice_control_t *c, const char *line, practice_
             "  restart        Reset and start selected score",
             "  debug on       Enable detailed diagnostic output",
             "  debug off      Disable detailed diagnostic output",
+            "  status         Show device state and practice counters",
+            "  telemetry on|off  Stream console measurements",
         };
         for (size_t i = 0; i < sizeof commands / sizeof commands[0]; ++i)
             reply(emit, ctx, commands[i]);
         return false;
+    }
+    if (strcmp(cmd, "status") == 0 || strcmp(cmd, "telemetry on") == 0 ||
+        strcmp(cmd, "telemetry off") == 0)
+    {
+        if (strcmp(cmd, "status") != 0)
+            c->telemetry = strcmp(cmd, "telemetry on") == 0;
+        report_status(c, emit, ctx);
+        return false; // Queries and subscriptions preserve the audio timeline.
     }
     if (strcmp(cmd, "list") == 0)
     {
@@ -106,6 +137,7 @@ bool practice_control_command(practice_control_t *c, const char *line, practice_
         if (s->state == PRACTICE_ACTIVE)
             practice_session_stop(s);
         c->mode = PRACTICE_MODE_DEMO;
+        ++c->run_id;
         c->demo_direction = strcmp(cmd, "mode demo up") == 0 ? SWEEP_UP :
                             strcmp(cmd, "mode demo down") == 0 ? SWEEP_DOWN : SWEEP_AUTO;
         sweep_demo_start(&c->demo, c->demo_direction);
@@ -116,6 +148,7 @@ bool practice_control_command(practice_control_t *c, const char *line, practice_
     if (c->mode == PRACTICE_MODE_DEMO)
     {
         if (strcmp(cmd, "start") == 0 || strcmp(cmd, "restart") == 0) {
+            ++c->run_id;
             sweep_demo_start(&c->demo, c->demo_direction);
             practice_engine_reset_audio(&c->engine);
             reply(emit, ctx, "OK demo started");
@@ -145,6 +178,7 @@ bool practice_control_command(practice_control_t *c, const char *line, practice_
         if (s->state == PRACTICE_ACTIVE)
             practice_session_stop(s);
         c->mode = next;
+        ++c->run_id;
         practice_engine_reset_audio(&c->engine);
         reply(emit, ctx, next == PRACTICE_MODE_LIVE ? "OK mode live" : "OK mode practice");
         return true;
@@ -170,6 +204,7 @@ bool practice_control_command(practice_control_t *c, const char *line, practice_
             return false;
         }
         practice_session_select(s, score);
+        ++c->run_id;
         practice_engine_reset_audio(&c->engine);
         snprintf(out, sizeof out, "OK selected %s", score->id);
         reply(emit, ctx, out);
@@ -184,6 +219,7 @@ bool practice_control_command(practice_control_t *c, const char *line, practice_
         }
         practice_engine_reset_audio(&c->engine);
         snprintf(out, sizeof out, "OK started %s", s->score->id);
+        ++c->run_id;
         reply(emit, ctx, out);
         return true;
     }
@@ -206,10 +242,22 @@ bool practice_control_command(practice_control_t *c, const char *line, practice_
 void practice_control_report_event(const practice_control_t *c, const practice_result_t *r,
                                    practice_emit_fn emit, void *ctx)
 {
-    char out[180];
+    char out[256];
     if (r->feedback == PRACTICE_WRONG)
     {
         practice_format_error(r, out, sizeof out);
+        emit(out, ctx);
+    }
+    if (c->telemetry)
+    {
+        char expected[8], actual[8];
+        practice_note_name(r->expected.midi, expected, sizeof expected);
+        practice_note_name(r->actual.midi, actual, sizeof actual);
+        snprintf(out, sizeof out, "EVENT song=%s index=%zu expected=%s actual=%s correct=%zu"
+                 " wrong=%zu sample=%" PRIu64 " onset=%" PRIu64 " result=%s complete=%d",
+                 r->score->id, r->index + 1, expected, actual, c->engine.session.position,
+                 c->engine.session.errors, r->actual.sample, r->actual.onset_sample,
+                 r->feedback == PRACTICE_CORRECT ? "correct" : "wrong", r->complete);
         emit(out, ctx);
     }
     if (c->debug)

@@ -5,6 +5,7 @@
 !/CMakeLists.txt
 !/main/
 !/components/
+!/console/
 !/tests/
 !/docs/
 !/assets/

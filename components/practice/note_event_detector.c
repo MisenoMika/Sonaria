@@ -86,6 +86,7 @@ bool note_event_update(note_event_detector_t *d, const tuner_result_t *r,
                                 .frequency = r->pitch.frequency_hz,
                                 .cents = r->note.cents,
                                 .sample = d->samples,
+                                .onset_sample = d->attack_pending ? d->attack_sample : 0,
                                 .articulation = repeat ? PRACTICE_REATTACK : PRACTICE_NEW_NOTE};
     d->last_midi = event->midi;
     d->last_event_sample = d->samples;
