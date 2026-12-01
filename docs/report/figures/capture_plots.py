@@ -9,7 +9,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 RATE = 16000
 BLUE, RUST = "#176878", "#a24b2c"
-plt.rcParams.update({"font.sans-serif": ["Source Han Sans CN", "Noto Sans CJK SC"],
+plt.rcParams.update({"font.family": ["Times New Roman", "SimSun"], "pdf.fonttype": 42,
                      "axes.spines.top": False, "axes.spines.right": False, "font.size": 10})
 
 

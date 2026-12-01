@@ -2,13 +2,25 @@
 \documentclass[11pt,a4paper,twoside]{article}
 \usepackage[inner=24mm,outer=21mm,top=25mm,bottom=21mm,headheight=14pt,headsep=8pt]{geometry}
 \usepackage[fontsize=10.5pt]{fontsize}
-\usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,graphicx,xcolor}
+\usepackage{amsmath,amssymb,mathspec,booktabs,tabularx,graphicx,xcolor}
 \usepackage{tikz,titlesec,caption,fancyhdr,placeins,flafter}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[unicode,hidelinks]{hyperref}
-\setmainfont[ItalicFeatures={FakeSlant=.16},ItalicFont={Source Han Serif CN}]{Source Han Serif CN}
-\setsansfont{Source Han Sans CN}
-\setmonofont[Scale=.88]{DejaVu Sans Mono}
+\setallmainfonts(Digits,Latin){Times New Roman}
+\renewcommand{\sfdefault}{\rmdefault}
+\setmonofont{Times New Roman}
+\newfontfamily\songti[AutoFakeBold=2]{SimSun}
+% XeTeX classes 1–3 cover ideographs and CJK punctuation; 4095 is a text boundary.
+\input{load-unicode-xetex-classes.tex}
+\ExplSyntaxOn
+\clist_map_inline:nn {1,2,3} {
+  \XeTeXinterchartoks 0~#1    = {\songti}
+  \XeTeXinterchartoks 4095~#1 = {\songti}
+  \XeTeXinterchartoks #1~0    = {\rmfamily}
+  \XeTeXinterchartoks #1~4095 = {\rmfamily}
+}
+\ExplSyntaxOff
+\XeTeXinterchartokenstate=1
 \XeTeXlinebreaklocale "zh"
 \XeTeXlinebreakskip=0pt plus 1pt
 \setlength{\parindent}{2em}
