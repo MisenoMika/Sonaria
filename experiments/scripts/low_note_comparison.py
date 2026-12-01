@@ -94,21 +94,19 @@ def plot(pcm, rows):
                          "font.size": 10, "text.color": INK, "axes.labelcolor": INK,
                          "xtick.color": INK, "ytick.color": INK,
                          "axes.spines.top": False, "axes.spines.right": False})
-    fig = plt.figure(figsize=(11.6, 7.5))
-    layout = fig.add_gridspec(2, 2, left=.105, right=.97, top=.855, bottom=.09,
+    fig = plt.figure(figsize=(11.6, 6.4))
+    layout = fig.add_gridspec(2, 2, left=.105, right=.97, top=.93, bottom=.18,
                               height_ratios=[1, 1.05], hspace=.60, wspace=.42)
-    fig.text(.105, .95, "低音周期复核怎样找回 F3", fontsize=21, weight="bold")
-    fig.text(.105, .902, "INMP441 实录  ·  16 kHz  ·  每音 150 ms  ·  同一段 PCM 分别送入两个版本的 C 算法")
     top = layout[0, :].subgridspec(2, 1, height_ratios=[1.1, 1], hspace=.04)
     wave_ax = fig.add_subplot(top[0])
     ticks = fig.add_subplot(top[1], sharex=wave_ax)
-    wave_ax.set_title("下行六音的原始波形与首次确认时刻", loc="left", weight="bold", pad=8)
+    wave_ax.set_title("（a）下行音阶波形与各音符的首次确认时刻", loc="left", pad=8)
     wave_ax.plot(np.arange(len(pcm)) * 1000 / RATE, pcm, color="#788693", lw=.55)
-    wave_ax.set_ylabel("振幅 / 满量程")
+    wave_ax.set_ylabel("归一化振幅（FS）")
     wave_ax.tick_params(bottom=False, labelbottom=False)
     wave_ax.spines["bottom"].set_visible(False)
     ticks.set(xlim=(0, len(pcm) * 1000 / RATE), ylim=(-.48, 1.72),
-              yticks=[0, 1], yticklabels=["复核后", "原算法"], xlabel="距下行 WAV 起点（ms）")
+              yticks=[0, 1], yticklabels=["复核版", "基线版"], xlabel="相对录音片段起点的时间（ms）")
     for ax in (wave_ax, ticks):
         ax.axvspan(640, 672, color=BLUE, alpha=.11, lw=0)
     down = {rev: [r for r in rows if r["revision"] == rev and r["direction"] == "down"]
@@ -121,23 +119,24 @@ def plot(pcm, rows):
                            xytext=(0, 6), textcoords="offset points", ha="center", color=color)
 
     scores = fig.add_subplot(layout[1, 0])
-    scores.set_title("F3 候选的连续四帧", loc="left", weight="bold", pad=10)
-    for rev, label, color, marker in ((BEFORE, "原算法", ORANGE, "s"), (AFTER, "复核后", BLUE, "o")):
+    scores.set_title("（b）F3 候选音的逐帧得分", loc="left", pad=10)
+    for rev, label, color, marker in ((BEFORE, "基线版", ORANGE, "s"), (AFTER, "复核版", BLUE, "o")):
         candidates = [r for r in down[rev] if r["raw_midi"] == 53]
         scores.plot([r["end_ms"] for r in candidates], [r["score"] for r in candidates],
                     marker=marker, lw=2.0, color=color, label=label)
     scores.axhline(.9, color="#566470", ls=":", label="新音确认门限 0.90")
     scores.set(xticks=[656, 672, 688, 704], ylim=(.83, 1.0), yticks=[.85, .9, .95, 1],
-               xlabel="分析帧结束时刻（ms）", ylabel="交给跟踪器的得分")
-    scores.legend(loc="lower right", frameon=False, fontsize=9)
+               xlabel="分析帧结束时刻（ms）", ylabel="候选音得分")
+    scores.legend(loc="upper center", bbox_to_anchor=(.5, -.31), ncol=3,
+                  frameon=False, fontsize=9)
     scores.grid(axis="y", alpha=.15)
 
     confirmed = next(r for r in events(down[AFTER]) if r["confirmed_midi"] == 53)
     end, lag = confirmed["end_sample"], confirmed["lag"]
     period = fig.add_subplot(layout[1, 1])
-    period.set_title(f"确认 F3 的一帧：延迟 {lag} 点后比较波形", loc="left", weight="bold", pad=10)
+    period.set_title("（c）F3 首次确认帧的低频带波形", loc="left", pad=10)
     pair = []
-    for delay, label, color, style in ((0, "当前信号", BLUE, "-"), (lag, "延迟一个周期", ORANGE, "--")):
+    for delay, label, color, style in ((0, "当前信号", BLUE, "-"), (lag, f"延迟 {lag} 个采样点", ORANGE, "--")):
         # The firmware uses 8-sample sums. Dividing both traces by 8 preserves
         # normalized periodicity and expresses the plotted amplitudes in PCM units.
         y = pcm[end - delay - 512:end - delay].astype(float).reshape(-1, 8).mean(axis=1)
@@ -148,8 +147,8 @@ def plot(pcm, rows):
     a, b = pair
     periodicity = 2 * (a @ b) / (a @ a + b @ b)
     assert np.isclose(periodicity, confirmed["score"], atol=2e-6, rtol=0)
-    period.legend(loc="upper right", frameon=False, ncol=2, fontsize=9)
-    period.set(xlabel=f"距复核窗起点（ms）  ·  周期相似度 {periodicity:.3f}",
+    period.legend(loc="upper center", bbox_to_anchor=(.5, -.31), frameon=False, ncol=2, fontsize=9)
+    period.set(xlabel="相对复核窗起点的时间（ms）",
                ylabel="去均值振幅（‰ 满量程）", xlim=(0, 32), xticks=[0, 8, 16, 24, 32])
     period.margins(y=.25)
     period.grid(axis="y", alpha=.15)

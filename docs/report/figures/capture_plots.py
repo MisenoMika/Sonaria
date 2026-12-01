@@ -25,12 +25,12 @@ def plot_period():
     start = int(measured["start_sample"])
     excerpt = frame[:192]
     axes[0].plot((excerpt["sample"] - start) / 16, excerpt["normalized"], c=BLUE)
-    axes[0].set(xlabel="距帧起点（ms）", ylabel="归一化振幅（FS）", title="A4 原始波形（前 12 ms）")
+    axes[0].set(xlabel="帧内时间（ms）", ylabel="归一化振幅（FS）", title="（a）A4 波形（前 12 ms）")
     pcm_scale = axes[0].secondary_yaxis("right", functions=(lambda fs: fs * 2**23 / 1000,
                                                            lambda k: k * 1000 / 2**23))
     pcm_scale.set_ylabel("PCM24（千计数）")
     axes[1].plot(yin["lag"], yin["difference"], c=BLUE)
-    axes[1].set(xlabel="延迟（采样点）", ylabel="平方差之和（FS²）", title="512 对样本的差分")
+    axes[1].set(xlabel="延迟（采样点）", ylabel="平方差之和（FS²）", title="（b）原始差分函数")
     tau = int(round(measured["period_samples"]))
     a, b, c = yin["difference"][tau - 1:tau + 2]
     dx = measured["period_samples"] - tau
@@ -42,7 +42,7 @@ def plot_period():
     axes[2].plot(yin["lag"], yin["cmnd"], c=BLUE)
     axes[2].axhline(.15, c=RUST, ls="--", label="门限 0.15")
     axes[2].plot(36, yin["cmnd"][yin["lag"] == 36], "o", color=RUST)
-    axes[2].set(xlabel="延迟（采样点）", ylabel="归一化差分", title="首个有效谷位于 36 点")
+    axes[2].set(xlabel="延迟（采样点）", ylabel="归一化差分", title="（c）累积均值归一化差分函数")
     axes[2].legend(frameon=False)
     for ax in axes:
         ax.grid(axis="y", alpha=.18)
@@ -56,18 +56,18 @@ def plot_reattack():
     events = data("a2-events.csv")
     fig, axes = plt.subplots(2, 1, figsize=(9, 2.85), sharex=True, layout="constrained")
     axes[0].plot(env["sample"] / RATE, env["rms"], color=BLUE, lw=1.15)
-    axes[0].set_ylabel("4 ms RMS（FS）")
+    axes[0].set_ylabel("短时 RMS（FS）")
     valid = frames["raw_hz"] > 0
     axes[1].scatter(frames["sample"][valid] / RATE, frames["raw_hz"][valid], s=9,
-                    color="#69777c", label="有效候选")
+                    color="#69777c", label="候选频率")
     confirmed = frames["state"] == 2
     axes[1].scatter(frames["sample"][confirmed] / RATE, frames["tracked_hz"][confirmed],
-                    color=BLUE, s=13, marker="x", label="跟踪确认")
+                    color=BLUE, s=13, marker="x", label="确认频率")
     for i, event in enumerate(events):
         for ax in axes:
             ax.axvline(event["sample"] / RATE, color=RUST, ls="--", lw=1.2,
                        label="C4 演奏事件" if ax is axes[1] and i == 0 else None)
-    axes[1].set(xlabel="距采集起点（s）", ylabel="频率（Hz）", xlim=(0, 3))
+    axes[1].set(xlabel="相对采集起点的时间（s）", ylabel="频率（Hz）", xlim=(0, 3))
     axes[1].legend(loc="lower left", ncol=3, frameon=False, fontsize=8)
     fig.savefig(HERE / "c4-reattack.pdf")
     plt.close(fig)

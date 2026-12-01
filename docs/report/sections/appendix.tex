@@ -3,17 +3,17 @@
 \section{接线与实现索引}
 \begin{center}
 \resizebox{.92\linewidth}{!}{\input{figures/wiring}}
-\captionof{figure}{实验模块按丝印所作的接线图。麦克风由 3.3 V 供电且选左时隙。带稳压电路的 Waveshare OLED 模块接 5 V 并采用四线 SPI，两个模块与开发板共地。}\label{fig:wiring}
+\captionof{figure}{ESP32-S3 与 INMP441 麦克风、SSD1351 显示模块的引脚连接。麦克风接 3.3 V 电源并使用左时隙。带稳压电路的 Waveshare OLED 模块接 5 V 电源，采用四线 SPI。两个模块与开发板共地。}\label{fig:wiring}
 \end{center}
-图~\ref{fig:wiring} 按本项目接线记录绘制。本次未拍摄整机照片。麦克风时序与电平参见资料~\cite{mic}，显示接口与供电参见资料~\cite{screen}。
+图~\ref{fig:wiring} 依据模块引脚标识和实验接线记录绘制，本次实验未留整机照片。麦克风时序与电平见器件手册~\cite{mic}，显示接口与供电要求见模块资料~\cite{screen}。
 
 \begin{center}
-\captionof{table}{从硬件入口到显示的源码定位。按数据在三模式固件中的处理顺序排列。}\label{tab:code}
+\captionof{table}{三模式固件的主要源文件与函数。}\label{tab:code}
 {\small\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}\toprule
 源码文件 & 函数及作用\\\midrule
 \code{practice_main.c} & \code{app_main} 读入采样块、执行队列中的模式命令。\\
 \code{audio_capture.c} & \code{init_microphone} 配置 I²S，\code{pcm24} 提取有效采样位。\\
-\code{pitch_detector.c} & \code{pitch_detect} 搜索并插值，\code{low_band_periodicity} 复核低音。\\
+\code{pitch_detector.c} & \code{pitch_detect} 搜索候选周期并插值估计基频，\code{low_band_periodicity} 计算低频带周期得分。\\
 \code{note_mapper.c} & \code{frequency_to_note} 由频率得出音名和音分。\\
 \code{pitch_tracker.c} & \code{pitch_track_live} 跨帧确认音高。\\
 \code{note_event_detector.c} & \code{note_event_update} 结合音高和包络识别演奏事件。\\
@@ -27,24 +27,32 @@
 
 \clearpage
 \section{复现实验与数据来源}
-在已激活 ESP-IDF 的项目根目录，以下命令编译正式固件、生成带标注的测试音频并完成一次 PC 测试矩阵。实验所用音色见资料~\cite{piano}。
+\lead{主机数字回放} 随报告提供的 \code{data/measurement-records.zip} 保存了实验输入。将其中的 \code{experiments/fixtures/} 按原目录层级解压到项目源码根目录，即可得到 23 组 WAV 音频及配套的 JSON 音符标注。钢琴音色取自 GeneralUser GS~\cite{piano}。
+
+在含顶层 \code{CMakeLists.txt} 的源码根目录执行以下命令。主机需安装 C 编译器、CMake、Python 3.11 或更高版本及 uv，音频回归测试还使用 FFmpeg。CMake 根据 \code{tests/} 中的配置创建 \code{build/host-experiments/}，随后从源码编译回放程序。
 {\small\begin{verbatim}
-idf.py -B build/practice-experiment -DSONARIA_TEST=practice \
-       -DSONARIA_PITCH_MODE=mono build
-uv sync --project experiments
-uv run --project experiments python experiments/scripts/fixtures.py
+uv sync --frozen --project experiments
 cmake -S tests -B build/host-experiments
 cmake --build build/host-experiments -j
 ctest --test-dir build/host-experiments --output-on-failure
 uv run --project experiments python experiments/scripts/run.py \
    --backend host --once
 \end{verbatim}}
-\lead{板端实验} A 组使用 \code{capture} 固件和 460800 baud。其余实时实验使用 \code{practice} 固件和 115200 baud，串口为 \code{/dev/ttyUSB0}。主机以 PipeWire 选定 CS43131 输出，固件与播放参数保存在每批元数据中。组 A、B 至 F 与 G 的原始记录分别始于 11 月 30 日 20:42、20:44 和 21:01。采集镜像的 SHA-256 前缀为 \code{27a9a1f8c6a4}。正式固件基线镜像为 \code{1783142fa383}，复核版镜像为 \code{91f96c2039d8}。独立 A/B 使用当时镜像，保留 750 ms 结算窗口。固定录音的逐帧比较对应 \code{cfb5844} 与 \code{c7f5248} 中的检测器和跟踪器。最终固件的 1.5 s 结算另以样本序号验证。
+最后一条命令调用本次编译的程序，对每组输入回放一次，并将逐轮记录和汇总表 \code{metrics.csv} 写入 \code{experiments/results/} 下的新批次目录。
 
-\lead{图表与记录} 报告工程的 \code{data/} 保存出图用的采样值、差分、事件、逐帧对照，以及分轮统计、序列和板端计时。图~\ref{fig:a4} 对应 A1 的同一帧，图~\ref{fig:c4} 对应 A2 的三秒连续采集。表~\ref{tab:steady} 至表~\ref{tab:sweep} 对应基线 B 至 E，图~\ref{fig:bass} 与表~\ref{tab:paired} 分别对应固定录音和独立播放。随源码附上的 README 逐项列出批次、数据文件、绘图脚本及编译命令。
+\lead{板端固件} 在已激活 ESP-IDF 环境的源码根目录，分别编译 ESP32-S3 的三模式固件与采集固件。以下两条命令各自创建输出目录并生成对应镜像。
+{\small\begin{verbatim}
+idf.py -B build/practice-experiment -DIDF_TARGET=esp32s3 \
+       -DSONARIA_TEST=practice -DSONARIA_PITCH_MODE=mono build
+idf.py -B build/capture-experiment -DIDF_TARGET=esp32s3 \
+       -DSONARIA_TEST=capture -DSONARIA_PITCH_MODE=mono build
+\end{verbatim}}
+A 组使用 \code{capture} 固件，串口速率为 460800 baud。其余实时实验使用 \code{practice} 固件，串口速率为 115200 baud。实验串口为 \code{/dev/ttyUSB0}，主机通过 PipeWire 选择 CS43131 输出。11 月 30 日 A 组、B 至 F 组及 G 组分别于 20:42、20:44 和 21:01 开始采集。历史采集、基线和复核镜像的 SHA-256 前缀分别为 \code{27a9a1f8c6a4}、\code{1783142fa383} 和 \code{91f96c2039d8}。两版固件的独立复测均采用 750 ms 无新音超时设置。固定录音对照使用提交 \code{cfb5844} 与 \code{c7f5248} 中的检测器和跟踪器。最终固件的 1.5 s 超时设置经独立测试验证。
+
+\lead{图表与记录} 报告工程的 \code{data/} 目录保存采样值、差分函数值、演奏事件、逐帧对照结果，以及各轮的统计指标、确认序列和板端计时记录。图~\ref{fig:a4} 使用 A1 的单帧记录，图~\ref{fig:c4} 使用 A2 的 3 s 连续录音。表~\ref{tab:steady} 至表~\ref{tab:sweep} 对应基线 B 至 E 组。图~\ref{fig:bass} 为固定录音对照，表~\ref{tab:paired} 为独立声学复测。README 列出了各图表对应的实验批次、数据文件和绘图脚本。
 
 \begin{thebibliography}{9}\small\raggedright
-\bibitem{yin} A. de Cheveigné and H. Kawahara. YIN, a fundamental frequency estimator for speech and music. \emph{Journal of the Acoustical Society of America}, 111(4), 1917--1930, 2002. \href{https://doi.org/10.1121/1.1458024}{doi:10.1121/1.1458024}. 用于理解差分及累积均值归一化。
+\bibitem{yin} A. de Cheveigné and H. Kawahara. YIN, a fundamental frequency estimator for speech and music. \emph{Journal of the Acoustical Society of America}, 111(4), 1917--1930, 2002. \href{https://doi.org/10.1121/1.1458024}{doi:10.1121/1.1458024}.
 \bibitem{mic} InvenSense. \emph{INMP441: Omnidirectional Microphone with Bottom Port and I²S Digital Output}. 项目器件手册 \code{docs/inmp441/INMP441.pdf}。
 \bibitem{screen} Solomon Systech. \emph{SSD1351}, Rev. 1.5. Waveshare, \emph{1.5inch RGB OLED Module} 产品手册与原理图。项目资料位于 \code{docs/oled/}。
 \bibitem{piano} S. Christian Collins. \emph{GeneralUser GS}, v1.47，SoundFont 钢琴采样。项目用 \code{tests/piano_samples.py} 渲染音色，用实验脚本生成带样本序号的音符标注。

@@ -1,11 +1,11 @@
 \begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
  box/.style={draw=water,rounded corners=2pt,fill=pale,text width=3.85cm,align=center,minimum height=1.02cm},
  edge/.style={-{Stealth[length=2mm]},draw=water,thick}]
-\node[box,text width=10.9cm] (init) at (0,1.45) {上电初始化 · 默认跟谱就绪 · 启动串口、I²S 与显示任务};
+\node[box,text width=10.9cm] (init) at (0,1.45) {上电后初始化串口、I²S 与显示任务，进入跟谱就绪状态};
 \node[box,text width=10.9cm,fill=white] (switch) at (0,.05) {主循环读取串口模式指令，切换时重置音频跟踪状态};
-\node[box] (live) at (-4.75,-1.8) {live · 逐帧调音\\显示音名、频率与音分};
-\node[box] (practice) at (0,-1.8) {practice · 逐音跟谱\\识别事件，正确才推进};
-\node[box] (demo) at (4.75,-1.8) {demo · 整段扫音\\记录换音，结束后对齐};
+\node[box] (live) at (-4.75,-1.8) {实时调音（live）\\显示音名、频率与音分偏差};
+\node[box] (practice) at (0,-1.8) {逐音跟谱（practice）\\匹配当前谱位后推进};
+\node[box] (demo) at (4.75,-1.8) {整段扫音（demo）\\记录并对齐音符序列};
 \draw[edge] (init)--(switch);
 \draw[edge] (switch.south) -- ++(0,-.28) -| (live.north);
 \draw[edge] (switch.south)--(practice.north);

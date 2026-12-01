@@ -1,47 +1,101 @@
 # Sonaria
 
-## 硬件拓扑
+Sonaria 是基于 ESP32-S3 的单音调音与跟谱练习系统。INMP441 麦克风以 16 kHz 采样，开发板用 YIN 算法估计基频，跨帧确认音高后，在 OLED 上显示音名、八度和音分偏差。跟谱时可以按自己的速度弹奏，弹对后曲谱前进一音，弹错时屏幕保留当前目标，串口报告错音所在的小节和拍位。
 
-```text
-    INMP441                 ESP32-S3-DevKitC-1               SSD1351 OLED
-┌────────────┐            ┌──────────────────┐           ┌────────────┐
-│        VDD ├────────────┤ 3V3          5V  ├───────────┤ VCC        │
-│        GND ├────────────┤ GND          GND ├───────────┤ GND        │
-│        L/R ├──────┬─────┤                  │           │            │
-│        SCK ├──────┼─────┤ GPIO4            │           │            │
-│         WS ├──────┼─────┤ GPIO5            │           │            │
-│         SD ├──────┼─────┤ GPIO6            │           │            │
-│            │      │     │                  │           │            │
-│            │      │     │ GPIO11           ├───────────┤ DIN        │
-│            │      │     │ GPIO12           ├───────────┤ CLK        │
-│            │      │     │ GPIO10           ├───────────┤ CS         │
-│            │      │     │ GPIO9            ├───────────┤ DC         │
-│            │      │     │ GPIO8            ├───────────┤ RST        │
-└────────────┘      └─────┤ GND (L/R接此处)  │           └────────────┘
-                          └────────┬─────────┘
-                                   │
-                                  USB
-                                   │
-                                   PC
-```
+[开发板接线](#硬件接线) · [电脑回放与测试](#电脑回放与测试) · [实验报告（PDF）](docs/report/report.pdf)
 
-## 工程结构
+## 硬件接线
 
-```text
-main/                       # 固件入口与测试模式选择
-components/
-  audio_input/              # INMP441 I2S 音频采集
-  pitch_analysis/           # YIN、音符转换、结果平滑
-  oled_display/             # SSD1351 驱动与基础绘图
-  tuner_display/            # 调音器界面与显示任务
+断开 USB 供电，按模块丝印和 ESP32-S3-DevKitC-1 的 GPIO 编号接线。两个模块与开发板共地。
 
-tests/                      # PC 自动化测试与测试音频生成
-docs/                       # 实现方案、接线及测试记录
-```
+| 模块 | 电源与接口选择 | 信号线（模块引脚 → ESP32-S3） |
+| --- | --- | --- |
+| INMP441 麦克风 | VDD → 3V3，GND → GND，L/R → GND 选择左声道 | SCK → GPIO4，WS → GPIO5，SD → GPIO6 |
+| Waveshare 1.5 英寸 RGB OLED（SSD1351，128×128） | VCC → 5V，GND → GND，选择四线 SPI | DIN → GPIO11，CLK → GPIO12，CS → GPIO10，DC → GPIO9，RST → GPIO8 |
 
-在项目根目录构建完整调音器并烧录：
+表中的 5V 供电适用于本项目使用的带稳压电路的 Waveshare 模块。单独检查外设时，麦克风测试会输出音量统计，屏幕测试会循环显示纯色和彩条。[麦克风接线与测试](docs/MICROPHONE_TEST.md) · [OLED 接线与测试](docs/OLED_TEST.md)
+
+## 烧录并开始第一次练习
+
+以下构建步骤已用 ESP-IDF 6.3.0 验证。安装 ESP-IDF 和 ESP32-S3 工具链后，打开已激活环境的终端，通过开发板的 USB-to-UART 接口连接电脑。在仓库根目录运行以下命令。首次配置工程时执行 `set-target`，将示例串口 `/dev/ttyUSB0` 换成实际端口。
 
 ```sh
-idf.py -DSONARIA_TEST=tuner reconfigure build
+idf.py set-target esp32s3
+idf.py -DSONARIA_TEST=practice -DSONARIA_PITCH_MODE=mono reconfigure build
 idf.py -p /dev/ttyUSB0 flash monitor
 ```
+
+开机后，OLED 显示默认曲目 Mary 和 `READY`。在串口终端（115200 波特）逐行输入以下命令，选择《小星星》并开始练习。
+
+```text
+list
+select twinkle
+start
+```
+
+用扬声器向麦克风播放[《小星星》单音 WAV](assets/twinkle_twinkle_monophonic.wav)。观察 OLED 的 `TARGET` 随正确音符推进，识别完 42 个音后显示 `COMPLETE`。输入 `restart`，再播放[含一个错音的版本](assets/twinkle_twinkle_wrong1.wav)。第 3 音应为 G4，录音先弹 F4 再纠正，预期串口输出如下。
+
+```text
+ERROR song=twinkle note=3/42 bar=1 beat=3 expected=G4 actual=F4
+```
+
+练习中换曲先输入 `stop`，再输入 `select mary` 或 `select twinkle`。输入 `help` 查看全部命令，按 `Ctrl+]` 退出 ESP-IDF 串口监视器。
+
+### 在板上切换模式
+
+以下命令均在已烧录的 `practice` 固件中生效。切到实时识别或扫音演示会停止当前跟谱练习。
+
+| 串口命令 | 用法 |
+| --- | --- |
+| `mode practice` | 返回跟谱页面，用 `start` 从曲首开始。按音名和八度判定，重复音需要再次起音。 |
+| `mode live` | 持续识别当前单音。播放 440 Hz 标准音时，OLED 应显示 A4，音分偏差接近 0。 |
+| `mode demo up` / `mode demo down` | 按顺序弹奏 C3 至 C6 的 22 个白键（上行或下行），结束后查看序列准确率和识别速率。 |
+
+## 固件构建选项
+
+`SONARIA_TEST` 是 CMake 缓存变量。新构建默认选择 `tuner`。要切换固件，在构建命令里显式指定下表的值，重新构建并烧录。
+
+| `SONARIA_TEST` | 用途 |
+| --- | --- |
+| `tuner` | 独立调音器，在 OLED 上查看音名、频率和音准标尺 |
+| `practice` | 通过串口切换跟谱、实时音高和扫音演示 |
+| `pitch` | 通过串口查看音高识别结果 |
+| `mic` | 检查 I²S 采样、电平和削波计数 |
+| `oled` | 检查屏幕颜色、方向和边框 |
+| `capture` | 串口收到 `c` 后采集 3 秒音频，以 460800 波特导出实验数据 |
+
+例如，下面的命令构建独立单音调音器。`tuner` 和 `pitch` 也可设为 `-DSONARIA_PITCH_MODE=melody` 试验带伴奏音频的主旋律识别。`practice` 和 `capture` 使用 `mono`。
+
+```sh
+idf.py -DSONARIA_TEST=tuner -DSONARIA_PITCH_MODE=mono reconfigure build
+idf.py -p /dev/ttyUSB0 flash monitor
+```
+
+## 电脑回放与测试
+
+主机测试直接编译固件使用的 C 代码，无需开发板或 ESP-IDF。在装有 C 编译器（`cc`）、CMake、Python 3 和 FFmpeg 的电脑上，从仓库根目录执行以下命令。
+
+```sh
+cmake -S tests -B build/host
+cmake --build build/host
+ctest --test-dir build/host --output-on-failure
+```
+
+要查看一次完整练习的逐音判定，可把同一份《小星星》WAV 送入练习引擎。正常完成时，输出包含 `SUMMARY 42/42 errors=0 complete=1`。
+
+```sh
+python3 tests/simulate_practice.py build/host/simulate_practice twinkle \
+  assets/twinkle_twinkle_monophonic.wav --check
+```
+
+## 工程与文档
+
+| 位置 | 内容 |
+| --- | --- |
+| [main/](main/) | 各固件的入口与构建选项 |
+| [components/](components/) | I²S 采集、音高检测与跟踪、练习判定、OLED 驱动与界面 |
+| [scores/](scores/) | 构建时将 JSON 乐谱编译为 C 常量。[添加曲目](docs/PRACTICE_TEST.md#录入乐谱) |
+| [assets/](assets/README.md) · [tests/](tests/) | 配套乐谱、正确与错音样本、主机回放程序和回归测试 |
+| [experiments/](experiments/README.md) · [实验报告](docs/report/README.md) | 实验脚本、主机与实机复现步骤、测量记录和图表来源 |
+
+[独立调音器](docs/TUNER_TEST.md) · [跟谱与串口控制](docs/PRACTICE_TEST.md) · [实时单音识别速度](docs/LIVE_SPEED.md) · [滑奏演示与评分](docs/SWEEP_DEMO.md)

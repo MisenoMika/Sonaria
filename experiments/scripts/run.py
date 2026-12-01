@@ -353,15 +353,19 @@ def main():
         p.error(f"serial device {a.port} is not accessible")
     run=BASE/"results"/(datetime.datetime.now().strftime("%Y%m%d-%H%M%S")+"-"+a.backend)
     run.mkdir(parents=True)
-    revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
-    dirt=subprocess.check_output(["git","status","--porcelain"],cwd=ROOT,text=True)
-    (run/"git-status.txt").write_text(dirt)
-    (run/"source.patch").write_text(subprocess.check_output(["git","diff","HEAD","--","main","components","tests"],cwd=ROOT,text=True))
+    revision = dirty = None
+    if (ROOT / ".git").exists():
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        status = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
+        dirty = bool(status)
+        (run / "git-status.txt").write_text(status)
+        (run / "source.patch").write_bytes(subprocess.check_output(
+            ["git", "diff", "HEAD", "--", "main", "components", "tests"], cwd=ROOT))
     source_files = [p for folder in ("main","components","tests","scores","experiments/scripts") for p in (ROOT/folder).rglob("*")
                     if p.is_file() and p.suffix in (".c",".h",".py",".json",".txt")]
     (run/"source-sha256.json").write_text(json.dumps({str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
                                                      for p in sorted(source_files)},indent=2))
-    (run/"metadata.json").write_text(json.dumps(dict(backend=a.backend,revision=revision,conditions=a.conditions,port=a.port,baud=a.baud,audio_target=a.audio_target,dirty=bool(dirt)),indent=2))
+    (run/"metadata.json").write_text(json.dumps(dict(backend=a.backend,revision=revision,conditions=a.conditions,port=a.port,baud=a.baud,audio_target=a.audio_target,dirty=dirty),indent=2))
     results=[]
     for file in cases:
         case=json.loads(file.read_text())
