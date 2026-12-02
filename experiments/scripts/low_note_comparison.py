@@ -89,8 +89,7 @@ def note_name(midi):
 
 
 def plot(pcm, rows):
-    plt.rcParams.update({"font.sans-serif": ["Source Han Sans CN", "Noto Sans CJK SC",
-                                              "WenQuanYi Zen Hei", "DejaVu Sans"],
+    plt.rcParams.update({"font.family": ["Times New Roman", "SimSun"], "pdf.fonttype": 42,
                          "font.size": 10, "text.color": INK, "axes.labelcolor": INK,
                          "xtick.color": INK, "ytick.color": INK,
                          "axes.spines.top": False, "axes.spines.right": False})
