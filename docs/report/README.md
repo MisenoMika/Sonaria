@@ -14,7 +14,13 @@ xelatex -interaction=nonstopmode -halt-on-error report.tex
 pdftotext -layout report.pdf -
 ```
 
-组号、成员、日期与报告版本号在 `report.tex` 中设置。正文依次位于 `sections/` 下的 `front.tex`、`introduction.tex`、`method.tex`、`results.tex`、`conclusion.tex` 和 `appendix.tex`。系统框图、模式切换图和接线图使用 `figures/` 中的 TikZ 源文件。图 3 和图 4 可在装有 NumPy、Matplotlib 和思源黑体的环境中运行以下脚本重新生成。
+组号、成员、日期与报告版本号在 `report.tex` 中设置。正文依次位于 `sections/` 下的 `front.tex`、`introduction.tex`、`method.tex`、`results.tex`、`conclusion.tex` 和 `appendix.tex`。图 1 的逐帧处理流程可在 `figures/sonaria-flowchart.svg` 中编辑。编辑后，在本目录运行以下命令更新报告引用的矢量 PDF。
+
+```sh
+rsvg-convert --format=pdf --output=figures/sonaria-flowchart.pdf figures/sonaria-flowchart.svg
+```
+
+模式切换图和接线图使用 `figures/` 中的 TikZ 源文件。图 3 和图 4 可在装有 NumPy、Matplotlib 和思源黑体的环境中运行以下脚本重新生成。
 
 ```sh
 python figures/capture_plots.py
@@ -36,7 +42,7 @@ unzip docs/report/data/measurement-records.zip 'experiments/fixtures/*'
 
 | 正文位置 | 输入、批次和版本 | 出图或取数入口 |
 | --- | --- | --- |
-| 图 1、图 2、表 1、附录图 6 与表 8 | 正式单音固件 `main/practice_main.c` 和 `components/` 下采样、检测、跟踪、演奏、显示模块；项目 INMP441 与 OLED 接线记录 | `figures/system.tex`、`modes.tex`、`wiring.tex` 及方法、附录章节 |
+| 图 1、图 2、表 1、附录图 6 与表 8 | 正式单音固件 `main/practice_main.c` 和 `components/` 下采样、检测、跟踪、演奏、显示模块；项目 INMP441 与 OLED 接线记录 | `figures/sonaria-flowchart.svg`、`modes.tex`、`wiring.tex` 及方法、附录章节 |
 | 图 3，A4 周期 | `20261130-204225-board/A1_yin-01/`，440 Hz 正弦，采集镜像 SHA-256 前缀 `27a9a1f8c6a4` | 原始 `pcm.csv`、`yin.csv`、`yin_frame.csv`。取从样本 13312 开始的 1024 点，见 `data/a1-*.csv`、`a-capture.csv` 和 `figures/capture_plots.py` |
 | 图 4，C4 重弹 | 同批 `A2_reattack-01/`，钢琴 C4 两次 | 原始 `env.csv`、`frame.csv`、`event.csv`；`data/a2-*.csv` 和 `figures/capture_plots.py` |
 | 表 2、表 3，稳态和快速换音 | `20261130-204447-board` 原始串口，`20261130-204447-board-analysis` 包络对齐，基线镜像 `1783142fa383`。PC 参数对照来自仓库 `docs/LIVE_SPEED.md` 的同一批钢琴 49 音实验 | `data/bf-trials.csv`、`bf-summary.csv`，仓库 `experiments/scripts/reanalyze.py`、`summarize.py`。PC 比较脚本为 `tests/test_live_speed.py` |

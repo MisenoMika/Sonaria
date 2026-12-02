@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="612" height="684" viewBox="24 -5 612 684"
+     xml:lang="zh-CN" role="img" aria-labelledby="title description">
+  <title id="title">一帧声音在 ESP32-S3 中的处理流程</title>
+  <desc id="description">新样本填入滑动窗口后，依次判断声音门限、检查差分谷点、估计周期并换算频率。
+    静音、未通过谷点检查和频率越界的帧也进入跨帧跟踪。按当前模式更新显示后，滑动窗口并接收下一批样本。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7"
+            markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#484848"/>
+    </marker>
+    <style>
+      text { font-family: "Source Han Sans CN", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+             font-size: 14px; fill: #161616; text-anchor: middle; }
+      .heading { font-size: 17px; font-weight: bold; text-anchor: start; }
+      .step, .decision, .state, .terminal { stroke: #484848; stroke-width: 1.4; }
+      .step { fill: #f4f4f4; }
+      .decision { fill: #fff; }
+      .state { fill: #ebebeb; }
+      .terminal { fill: #dedede; }
+      .edges { fill: none; stroke: #484848; stroke-width: 1.4; stroke-linejoin: round; }
+      .branch { font-size: 12px; }
+    </style>
+  </defs>
+  <rect x="24" y="-5" width="612" height="684" fill="#fff"/>
+  <text x="36" y="15" class="heading">一帧声音在 ESP32-S3 中的处理流程</text>
+
+  <g class="edges">
+    <!-- Main path, from the new samples down to the sliding window. -->
+    <path d="M258 69 V88" marker-end="url(#arrow)"/>
+    <path d="M258 148 V163" marker-end="url(#arrow)"/>
+    <path d="M258 229 V248" marker-end="url(#arrow)"/>
+    <path d="M258 300 V320" marker-end="url(#arrow)"/>
+    <path d="M258 385 V404" marker-end="url(#arrow)"/>
+    <path d="M258 456 V482" marker-end="url(#arrow)"/>
+    <path d="M258 534 V557" marker-end="url(#arrow)"/>
+    <path d="M258 603 V632" marker-end="url(#arrow)"/>
+    <!-- The three exceptional outcomes join the tracker from the right. -->
+    <path d="M406 196 H431" marker-end="url(#arrow)"/>
+    <path d="M412 352 H431" marker-end="url(#arrow)"/>
+    <path d="M593 196 H623 V508 H431" marker-end="url(#arrow)"/>
+    <path d="M593 352 H623" marker-end="url(#arrow)"/>
+    <path d="M431 430 H623" marker-end="url(#arrow)"/>
+    <!-- The next batch enters the same PCM window. -->
+    <path d="M92 651 H37 V118 H86" marker-end="url(#arrow)"/>
+  </g>
+
+  <g id="input">
+    <ellipse class="terminal" cx="258" cy="53" rx="120" ry="16"/>
+    <text x="258" y="58">新样本进入 ESP32-S3</text>
+  </g>
+  <g id="pcm">
+    <rect class="step" x="86" y="88" width="345" height="60" rx="4"/>
+    <text x="258" y="114">① 取左声道 PCM，除以 2²³</text>
+    <text x="258" y="132">填满 1,024 点窗口，计算去均值 RMS</text>
+  </g>
+  <g id="rms-gate">
+    <path class="decision" d="M258 163 406 196 258 229 110 196Z"/>
+    <text x="258" y="201">② RMS 达到声音门限？</text>
+    <text class="branch" x="421" y="188">否</text>
+    <text class="branch" x="276" y="243">是</text>
+    <rect class="state" x="431" y="176" width="162" height="40" rx="4"/>
+    <text x="512" y="201">本帧：静音</text>
+  </g>
+  <g id="difference">
+    <rect class="step" x="86" y="248" width="345" height="52" rx="4"/>
+    <text x="258" y="271">③ 比较不同延迟的波形</text>
+    <text x="258" y="289">计算差分 d(τ) 与归一化差分 D(τ)</text>
+  </g>
+  <g id="period-check">
+    <path class="decision" d="M258 320 412 352 258 385 104 352Z"/>
+    <text x="258" y="357">首个有效谷点通过检查？</text>
+    <text class="branch" x="421" y="344">否</text>
+    <text class="branch" x="276" y="399">是</text>
+    <rect class="state" x="431" y="332" width="162" height="40" rx="4"/>
+    <text x="512" y="357">本帧：不确定</text>
+  </g>
+  <g id="frequency">
+    <rect class="step" x="86" y="404" width="345" height="52" rx="4"/>
+    <text x="258" y="427">④ 插值得周期，换算频率并检查范围</text>
+    <text x="258" y="445">有效频率 → 音名与音分</text>
+    <text class="branch" x="520" y="419">频率越界：不确定</text>
+  </g>
+  <g id="tracker">
+    <rect class="step" x="86" y="482" width="345" height="52" rx="4"/>
+    <text x="258" y="505">⑤ 跨帧跟踪</text>
+    <text x="258" y="523">确认或维持音名；失去有效音时短暂保持</text>
+  </g>
+  <g id="feedback">
+    <rect class="step" x="86" y="557" width="345" height="46" rx="4"/>
+    <text x="258" y="577">⑥ 当前模式：调音 / 跟谱 / 滑奏</text>
+    <text x="258" y="595">按模式更新结果，送显示任务</text>
+  </g>
+  <g id="next-window">
+    <ellipse class="terminal" cx="258" cy="651" rx="166" ry="19"/>
+    <text x="258" y="656">滑动窗口，接收下一批样本</text>
+  </g>
+</svg>
