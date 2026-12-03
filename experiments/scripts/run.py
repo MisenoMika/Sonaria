@@ -15,6 +15,7 @@ import time
 import wave
 
 import numpy as np
+from classification import aggregate, decisions, HEADER
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/sonaria-matplotlib")
 import matplotlib
 matplotlib.use("Agg")
@@ -47,7 +48,7 @@ def host_run(case, pcm):
     return subprocess.check_output([str(HOST / cmd[0]), *cmd[1:]], input=pcm).decode()
 
 
-def board_run(case, wav, args, log_path):
+def board_run(case, wav, args, log_path, audio_target):
     import serial
     lines = []
     closing = threading.Event()
@@ -93,8 +94,11 @@ def board_run(case, wav, args, log_path):
                     command("mode demo "+case["direction"], "OK mode demo")
                 else:
                     command("mode live", "OK mode live")
-            player = (["pw-play", "--target", args.audio_target, "--latency", "20ms", str(wav)]
-                      if args.audio_target else ["aplay", "-q", str(wav)])
+            player = (["pw-play", "--target", audio_target, "--latency", "20ms", str(wav)]
+                      if audio_target else ["aplay", "-q", str(wav)])
+            with wave.open(str(wav), "rb") as source:
+                seconds = source.getnframes() / source.getframerate()
+            print(f"播放 {wav.name} → {audio_target or 'ALSA 默认输出'}，约 {seconds:.0f} 秒", flush=True)
             subprocess.run(player, check=True, timeout=120)
             if case["mode"] == "capture":
                 deadline = time.monotonic()+180
@@ -235,6 +239,14 @@ def live_metrics(case, lines, dst, figs, backend):
         alignment_score = values[best]
         if alignment_score < .2:
             raise ValueError(f"acoustic envelope alignment unreliable: correlation {alignment_score:.3f}")
+    classification_metrics = {}
+    if case.get("classification"):
+        rows = decisions(case, frames, offset)
+        save_csv(dst/"classification.csv", HEADER, rows)
+        correct = sum(row[3] == row[0] and row[4] == 2 for row in rows)
+        classification_metrics = dict(classification_correct=correct,
+                                      classification_total=len(rows),
+                                      classification_accuracy=correct / len(rows))
     note_rows = []
     errors = []
     delays = []
@@ -264,7 +276,7 @@ def live_metrics(case, lines, dst, figs, backend):
     outside = int(np.sum(((frames[:,0]<=begin)|(frames[:,0]>end))&(frames[:,2]==2)))
     expected = [n["midi"] for n in case["notes"]]
     (dst/"sequence.json").write_text(json.dumps(dict(expected=expected,detected=transitions),indent=2))
-    return dict(hits=len(delays), total=len(note_rows), median_delay_ms=statistics.median(delays) if delays else None,
+    return dict(**classification_metrics, hits=len(delays), total=len(note_rows), median_delay_ms=statistics.median(delays) if delays else None,
                 sequence_exact=transitions==expected, outside_confirmed_frames=outside,
                 mae_cents=statistics.mean(errors) if errors else None, max_abs_cents=max(errors,default=None),
                 alignment="exact PCM index" if backend=="host" else "reference-envelope correlation (16ms sampled RMS); estimated",
@@ -338,13 +350,22 @@ def main():
     p.add_argument("--port",default="/dev/ttyUSB0")
     p.add_argument("--baud",type=int,default=None,help="default 460800 for capture, 115200 otherwise")
     p.add_argument("--once",action="store_true")
-    p.add_argument("--audio-target",help="PipeWire sink node name or serial; default uses aplay")
+    p.add_argument("--audio-target",help="PipeWire sink node name or serial; H defaults to the CS43131, other cases use aplay")
     p.add_argument("--conditions",default="",help="speaker, volume, distance, ambient conditions")
     a=p.parse_args()
     cases=sorted((BASE/"fixtures").glob(a.case+".json"))
     if not cases:
         p.error("no fixtures; run fixtures.py")
-    capture_cases = [json.loads(f.read_text())["mode"]=="capture" for f in cases]
+    fixtures = [json.loads(f.read_text()) for f in cases]
+    capture_cases = [case["mode"] == "capture" for case in fixtures]
+    audio_targets = {}
+    if a.backend == "board":
+        from demo import DEFAULT_TARGET
+        for case in fixtures:
+            target = a.audio_target
+            if target is None and case.get("classification"):
+                target = DEFAULT_TARGET
+            audio_targets[case["name"]] = target
     if a.backend=="board" and any(capture_cases) and not all(capture_cases):
         p.error("run capture cases A* and normal firmware cases B–F separately")
     if a.baud is None:
@@ -365,21 +386,25 @@ def main():
                     if p.is_file() and p.suffix in (".c",".h",".py",".json",".txt")]
     (run/"source-sha256.json").write_text(json.dumps({str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
                                                      for p in sorted(source_files)},indent=2))
-    (run/"metadata.json").write_text(json.dumps(dict(backend=a.backend,revision=revision,conditions=a.conditions,port=a.port,baud=a.baud,audio_target=a.audio_target,dirty=dirty),indent=2))
+    routes = set(audio_targets.values())
+    batch_target = routes.pop() if len(routes) == 1 else None
+    (run/"metadata.json").write_text(json.dumps(dict(backend=a.backend,revision=revision,conditions=a.conditions,port=a.port,baud=a.baud,audio_target=batch_target,audio_targets=audio_targets,dirty=dirty),indent=2))
     results=[]
-    for file in cases:
-        case=json.loads(file.read_text())
+    for file, case in zip(cases, fixtures):
         wav=file.with_suffix(".wav")
         with wave.open(str(wav),"rb") as f:
             pcm=f.readframes(f.getnframes())
-        for i in range(1,2 if a.once else case["repeat"]+1):
+        repetitions = 1 if a.once else case["repeat"]
+        for i in range(1, repetitions + 1):
+            if a.backend == "board":
+                print(f"{case['name']} 第 {i}/{repetitions} 轮，连接 {a.port}", flush=True)
             dst=run/(case["name"]+f"-{i:02d}")
             figures=dst/"figures";figures.mkdir(parents=True)
             (dst/"fixture.json").write_text(file.read_text())
             (dst/"wav_sha256.txt").write_text(hashlib.sha256(wav.read_bytes()).hexdigest()+"\n")
             row=dict(case=case["name"],repeat=i)
             try:
-                output=host_run(case,pcm) if a.backend=="host" else board_run(case,wav,a,dst/"serial-timed.log")
+                output=host_run(case,pcm) if a.backend=="host" else board_run(case,wav,a,dst/"serial-timed.log",audio_targets[case["name"]])
                 (dst/"serial.log").write_text(output)
                 row.update(metrics(case,output,dst,figures,a.backend))
             except Exception as e:
@@ -389,6 +414,7 @@ def main():
             print(row,flush=True)
     keys=list(dict.fromkeys(k for row in results for k in row))
     save_csv(run/"metrics.csv",keys,[[r.get(k) for k in keys] for r in results])
+    aggregate(run)
     print(run)
     return int(any("error" in r for r in results))
 if __name__=="__main__":

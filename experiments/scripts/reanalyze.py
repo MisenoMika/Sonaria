@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 from run import metrics
+from classification import aggregate
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -38,6 +39,7 @@ def main():
     keys=list(dict.fromkeys(k for row in rows for k in row))
     with (dest/"metrics.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=keys);w.writeheader();w.writerows(rows)
+    aggregate(dest)
     print(dest)
 if __name__=="__main__":
     main()

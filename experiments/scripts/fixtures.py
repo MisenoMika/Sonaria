@@ -25,7 +25,7 @@ def write(name, mode, notes, *, repeat=1, timbre="piano", gap=0, noise=0,
     parts = [np.zeros(RATE // 2)]
     labels = []
     pos = len(parts[0])
-    for midi, ms in notes:
+    for index, (midi, ms) in enumerate(notes):
         count = round(ms * RATE / 1000)
         hz = 440 * 2 ** ((midi - 69) / 12)
         if timbre == "piano":
@@ -35,7 +35,8 @@ def write(name, mode, notes, *, repeat=1, timbre="piano", gap=0, noise=0,
             audio = 12000 * np.sin(2 * np.pi * hz * t / RATE)
             audio *= np.minimum(np.minimum(t / 32, (count - 1 - t) / 64), 1)
         labels.append(dict(midi=midi, hz=hz, start=pos, end=pos+count))
-        parts.extend([audio, np.zeros(round(gap * RATE / 1000))])
+        gap_ms = gap[index] if isinstance(gap, (list, tuple, np.ndarray)) else gap
+        parts.extend([audio, np.zeros(round(gap_ms * RATE / 1000))])
         pos += count + len(parts[-1])
     parts.append(np.zeros(RATE))
     audio = np.concatenate(parts) * gain
@@ -86,4 +87,13 @@ for name, kwargs in (("noise", {"noise":2000}), ("quiet", {"gain":.05}),
 for direction, sequence in (("up", WHITE_KEYS), ("down", WHITE_KEYS[::-1])):
     write("G_sine_"+direction, "demo", [(n,300) for n in sequence],
           repeat=3, timbre="sine", gain=1.8, direction=direction, expected_errors=0)
+# Full-range isolated-note classification. Irregular pauses avoid a periodic
+# envelope producing an ambiguous alignment one note early or late.
+classification_rng = np.random.default_rng(56)
+classification_notes = classification_rng.permutation(np.arange(40, 96)).tolist()
+classification_gaps = classification_rng.integers(280, 441, size=56).tolist()
+for timbre in ("sine", "piano"):
+    write("H_confusion_" + timbre, "live", [(n, 300) for n in classification_notes],
+          repeat=20, timbre=timbre, gap=classification_gaps, decision_ms=256,
+          classification=True)
 print(f"Generated {len(list(OUT.glob('*.json')))} labeled fixtures in {OUT}")
