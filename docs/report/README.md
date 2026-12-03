@@ -20,7 +20,7 @@ pdftotext -layout report.pdf -
 rsvg-convert --format=pdf --output=figures/sonaria-flowchart.pdf figures/sonaria-flowchart.svg
 ```
 
-模式切换图和接线图使用 `figures/` 中的 TikZ 源文件。图 3 和图 4 可在装有 NumPy、Matplotlib 和思源黑体的环境中运行以下脚本重新生成。
+模式切换图和接线图使用 `figures/` 中的 TikZ 源文件。图 4 和图 5 可在装有 NumPy、Matplotlib 和思源黑体的环境中运行以下脚本重新生成。
 
 ```sh
 python figures/capture_plots.py
@@ -42,13 +42,13 @@ unzip docs/report/data/measurement-records.zip 'experiments/fixtures/*'
 
 | 正文位置 | 输入、批次和版本 | 出图或取数入口 |
 | --- | --- | --- |
-| 图 1、图 2、表 1、附录图 7 与表 8 | 正式单音固件 `main/practice_main.c` 和 `components/` 下采样、检测、跟踪、演奏、显示模块；项目 INMP441 与 OLED 接线记录 | `figures/sonaria-flowchart.svg`、`modes.tex`、`wiring.tex` 及方法、附录章节 |
-| 图 3，A4 周期 | `20261130-204225-board/A1_yin-01/`，440 Hz 正弦，采集镜像 SHA-256 前缀 `27a9a1f8c6a4` | 原始 `pcm.csv`、`yin.csv`、`yin_frame.csv`。取从样本 13312 开始的 1024 点，见 `data/a1-*.csv`、`a-capture.csv` 和 `figures/capture_plots.py` |
-| 图 4，C4 重弹 | 同批 `A2_reattack-01/`，钢琴 C4 两次 | 原始 `env.csv`、`frame.csv`、`event.csv`；`data/a2-*.csv` 和 `figures/capture_plots.py` |
+| 图 1、图 2、图 3、表 1、附录图 8 与表 8 | 正式单音固件 `main/practice_main.c` 和 `components/` 下采样、检测、跟踪、演奏、显示模块；项目 INMP441 与 OLED 接线记录 | `figures/sonaria-flowchart.svg`、`modes.tex`、`sample-window.png`、`wiring.tex` 及方法、附录章节 |
+| 图 4，A4 周期 | `20261130-204225-board/A1_yin-01/`，440 Hz 正弦，采集镜像 SHA-256 前缀 `27a9a1f8c6a4` | 原始 `pcm.csv`、`yin.csv`、`yin_frame.csv`。取从样本 13312 开始的 1024 点，见 `data/a1-*.csv`、`a-capture.csv` 和 `figures/capture_plots.py` |
+| 图 5，C4 重弹 | 同批 `A2_reattack-01/`，钢琴 C4 两次 | 原始 `env.csv`、`frame.csv`、`event.csv`；`data/a2-*.csv` 和 `figures/capture_plots.py` |
 | 表 2、表 3，稳态和快速换音 | `20261130-204447-board` 原始串口，`20261130-204447-board-analysis` 包络对齐，基线镜像 `1783142fa383`。PC 参数对照来自仓库 `docs/LIVE_SPEED.md` 的同一批钢琴 49 音实验 | `data/bf-trials.csv`、`bf-summary.csv`，仓库 `experiments/scripts/reanalyze.py`、`summarize.py`。PC 比较脚本为 `tests/test_live_speed.py` |
 | 表 4、表 5，跟谱纠错 | 同一基线的 `D_normal`、`D_reattack`、`D_wrong` 各三轮。事件摘录来自 `D_wrong-01` | `data/bf-trials.csv`、`d-wrong-events.csv`；原始串口的样本号除以 16000 得到秒 |
 | 表 6 与 G 对照，扫音 | 上述 E 组为 150 ms 钢琴，`20261130-210144-board` 的 G 组为 300 ms 增益 1.8 纯音。同一基线镜像 | `data/sweep-sequences.txt`、`bf-trials.csv`、`g-sweeps.csv`，G 批次另含关闭调试输出的 `debug-off-demo.txt` |
-| 图 6 与第 3.5 节，固定录音 | `low-pcm-20261130-212507`。截取下行样本 [6400, 26000)、上行 [6400, 30800)，两版处理相同 PCM。提交 `cfb5844` 与 `c7f5248` | `data/low_piano_down.wav`、`low_piano_up.wav`、`low-note-frames.csv`。仓库 `experiments/scripts/low_note_comparison.py` 逐帧运行两个提交中的 C 实现并导出矢量图 |
+| 图 7 与第 3.5 节，固定录音 | `low-pcm-20261130-212507`。截取下行样本 [6400, 26000)、上行 [6400, 30800)，两版处理相同 PCM。提交 `cfb5844` 与 `c7f5248` | `data/low_piano_down.wav`、`low_piano_up.wav`、`low-note-frames.csv`。仓库 `experiments/scripts/low_note_comparison.py` 逐帧运行两个提交中的 C 实现并导出矢量图 |
 | 表 7 与第 3.5 节，独立声学复测与固定录音对照 | `bass-baseline-20261130-212745`、`bass-optimized-20261130-213003`。基线版与复核版的镜像指纹前缀分别为 `1783142fa383` 和 `91f96c2039d8`。快速和加噪音阶的补录批次为 `bass-control-pcm-20261130-213222` | `data/ab-baseline.json`、`ab-optimized.json`、`sweep-sequences.txt` 及 `paired-controls.json`。两个 `*-setup.json` 保存完整镜像、检测器与输入文件的 SHA-256 |
 | 第 3.6 节，处理耗时与声学条件 | 上述独立声学复测的各轮 `serial.log`，以及基线 B、C、F 组 | `data/ab-compute-histogram.csv` 按版本统计 TRACE 最后一列的微秒数，按 `frames` 展开后取第 95 百分位数。轮内中位数和低幅度输入下未能对齐的轮次见 `bf-trials.csv` |
 | 第 3.4 节，最终 1.5 s 窗口 | 最终固件独立的 A4 → C5 超时验证 | `data/window-trace.txt` 保留设备 TRACE、音符序列和结算；以样本号算相邻音间隔和静止时长 |
@@ -56,14 +56,14 @@ unzip docs/report/data/measurement-records.zip 'experiments/fixtures/*'
 
 原始记录压缩包包含上述板端批次的输入 WAV、音符标注 JSON、串口日志以及 A 组的逐样本记录。低音补录以带符号的 32 位字存储 PCM24。B 至 F 组的统计值取自重新对齐参考音频和板端包络后的分析结果。
 
-在完整 Sonaria Git 工作区的根目录运行以下命令，可根据两个历史提交和两段固定录音重新生成逐帧 CSV 和图 6。输出位于 `docs/figures/`，第二条命令更新报告引用的矢量图。
+在完整 Sonaria Git 工作区的根目录运行以下命令，可根据两个历史提交和两段固定录音重新生成逐帧 CSV 和图 7。输出位于 `docs/figures/`，第二条命令更新报告引用的矢量图。
 
 ```sh
 uv run --project experiments python experiments/scripts/low_note_comparison.py
 cp docs/figures/low-note-recheck.pdf docs/report/figures/
 ```
 
-## 全音域混淆矩阵（第 3.3 节，图 5）
+## 全音域混淆矩阵（第 3.3 节，图 6）
 
 使用当前源码构建的调音模式主机回放程序，对 MIDI 40–95 的全部 56 个标准音分别以正弦和采样钢琴输入进行 10 次独立数字回放。每个试验在起音后 256 ms 取一次分类结果，包含域外和未确认两类输出。输入由脚本按固定随机种子生成，无需保存 WAV 文件。
 
