@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="612" height="684" viewBox="24 -5 612 684"
+<svg xmlns="http://www.w3.org/2000/svg" width="612" height="651" viewBox="24 28 612 651"
      xml:lang="zh-CN" role="img" aria-labelledby="title description">
-  <title id="title">一帧声音在 ESP32-S3 中的处理流程</title>
+  <title id="title">ESP32-S3 的逐帧音高识别与反馈流程</title>
   <desc id="description">新样本填入滑动窗口后，依次判断声音门限、检查差分谷点、估计周期并换算频率。
     静音、未通过谷点检查和频率越界的帧也进入跨帧跟踪。按当前模式更新显示后，滑动窗口并接收下一批样本。</desc>
   <defs>
@@ -11,7 +11,6 @@
     <style>
       text { font-family: "Source Han Sans CN", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
              font-size: 14px; fill: #161616; text-anchor: middle; }
-      .heading { font-size: 17px; font-weight: bold; text-anchor: start; }
       .step, .decision, .state, .terminal { stroke: #484848; stroke-width: 1.4; }
       .step { fill: #f4f4f4; }
       .decision { fill: #fff; }
@@ -21,8 +20,7 @@
       .branch { font-size: 12px; }
     </style>
   </defs>
-  <rect x="24" y="-5" width="612" height="684" fill="#fff"/>
-  <text x="36" y="15" class="heading">一帧声音在 ESP32-S3 中的处理流程</text>
+  <rect x="24" y="28" width="612" height="651" fill="#fff"/>
 
   <g class="edges">
     <!-- Main path, from the new samples down to the sliding window. -->
