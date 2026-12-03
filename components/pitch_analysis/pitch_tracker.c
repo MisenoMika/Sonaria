@@ -3,6 +3,8 @@
 
 _Static_assert(PITCH_HOLD_MS % PITCH_HOP_MS == 0, "Hold must align to audio hops");
 _Static_assert(PITCH_LIVE_HOLD_MS % PITCH_LIVE_HOP_MS == 0, "Live hold must align to audio hops");
+_Static_assert(PITCH_LIVE_SILENCE_HOLD_MS % PITCH_LIVE_HOP_MS == 0,
+               "Live silence hold must align to audio hops");
 
 void pitch_tracker_reset(pitch_tracker_t *tracker)
 {
@@ -116,8 +118,13 @@ tuner_result_t pitch_track(pitch_tracker_t *tracker, const float samples[PITCH_F
 
 tuner_result_t pitch_track_live(pitch_tracker_t *tracker, const float samples[PITCH_FRAME_SIZE])
 {
-    return update(tracker, pitch_detect(&tracker->detector, samples),
-                  PITCH_LIVE_CONFIRM_FRAMES, PITCH_LIVE_HOLD_MS / PITCH_LIVE_HOP_MS);
+    pitch_result_t raw = pitch_detect(&tracker->detector, samples);
+    // Bridge mixed pitches at a key change while releasing a quiet input
+    // promptly.
+    unsigned hold_ms = raw.status == PITCH_SILENCE ? PITCH_LIVE_SILENCE_HOLD_MS
+                                                   : PITCH_LIVE_HOLD_MS;
+    return update(tracker, raw, PITCH_LIVE_CONFIRM_FRAMES,
+                  hold_ms / PITCH_LIVE_HOP_MS);
 }
 
 const char *pitch_tracking_name(pitch_tracking_state_t state)
