@@ -17,6 +17,30 @@ def data(name):
     return np.genfromtxt(HERE.parent / "data" / name, delimiter=",", names=True)
 
 
+def plot_lag_comparison():
+    frame = data("a1-pcm-frame.csv")["normalized"]
+    yin = data("a1-yin.csv")
+    indices = np.arange(311, 384)
+    fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.08), sharey=True,
+                             layout="constrained")
+    for ax, lag in zip(axes, (18, 36)):
+        ax.plot(indices, frame[indices], color=BLUE, lw=1.7,
+                label="原窗样本")
+        ax.plot(indices, frame[indices + lag], color=RUST, lw=1.3,
+                ls="--", label="平移后配对的样本")
+        difference = yin["difference"][yin["lag"] == lag].item()
+        ax.set(title=f"延迟 {lag} 点，平方差之和 {difference:.3g} FS²",
+               xlabel="原窗样本的帧内索引",
+               xlim=(indices[0], indices[-1]), xticks=[311, 329, 347, 365, 383],
+               ylim=(-.060, .060), yticks=[-.05, 0, .05])
+        ax.grid(axis="y", alpha=.2)
+    axes[0].set_ylabel("归一化幅值（FS）")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside upper center", ncol=2, frameon=False)
+    fig.savefig(HERE / "a4-lag-comparison.pdf")
+    plt.close(fig)
+
+
 def plot_period():
     frame = data("a1-pcm-frame.csv")
     yin = data("a1-yin.csv")
@@ -74,5 +98,6 @@ def plot_reattack():
 
 
 if __name__ == "__main__":
+    plot_lag_comparison()
     plot_period()
     plot_reattack()

@@ -1,13 +1,40 @@
-\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
- box/.style={draw=water,rounded corners=2pt,fill=pale,text width=3.85cm,align=center,minimum height=1.02cm},
- edge/.style={-{Stealth[length=2mm]},draw=water,thick}]
-\node[box,text width=10.9cm] (init) at (0,1.45) {上电后初始化串口、I²S 与显示任务，进入跟谱就绪状态};
-\node[box,text width=10.9cm,fill=white] (switch) at (0,.05) {主循环读取串口模式指令，切换时重置音频跟踪状态};
-\node[box] (live) at (-4.75,-1.8) {实时调音（live）\\显示音名、频率与音分偏差};
-\node[box] (practice) at (0,-1.8) {逐音跟谱（practice）\\匹配当前谱位后推进};
-\node[box] (demo) at (4.75,-1.8) {整段扫音（demo）\\记录并对齐音符序列};
-\draw[edge] (init)--(switch);
-\draw[edge] (switch.south) -- ++(0,-.28) -| (live.north);
-\draw[edge] (switch.south)--(practice.north);
-\draw[edge] (switch.south) -- ++(0,-.28) -| (demo.north);
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  box/.style={draw=water,rounded corners=2pt,fill=white,align=center,
+              minimum height=.80cm,inner sep=3pt},
+  edge/.style={-{Stealth[length=2mm]},draw=water,thick},
+  tag/.style={font=\footnotesize,fill=white,inner sep=1.5pt}]
+\filldraw[fill=pale,draw=water,rounded corners=3pt]
+  (-7,-1.10) rectangle (7,-5.75);
+\node[anchor=west,font=\bfseries\small] at (-6.86,-1.43) {ESP32-S3};
+\node[box,text width=2.8cm] (source) at (-4.55,0)
+  {琴键或实验扬声器};
+\node[box,text width=4.4cm] (mic) at (0,0)
+  {INMP441 数字麦克风};
+\draw[edge] (source) -- node[tag,above]{声波} (mic);
+\node[box,text width=4.7cm] (pcm) at (0,-1.80)
+  {取左时隙并归一化，得到 $x[n]$};
+\draw[edge] (mic) -- node[tag,right]{I²S，16 kHz，单通道有效 PCM24} (pcm);
+\node[box,text width=5.5cm] (pitch) at (-3.25,-3.15)
+  {1024 点分帧，估计周期并跨帧确认\\输出音号、频率（Hz）与音分偏差};
+\node[box,text width=5.5cm] (attack) at (3.25,-3.15)
+  {每 64 个新样本求 RMS 包络\\输出起音时刻（采样点）};
+\draw[edge] (pcm.south) -- ++(0,-.24) -| (pitch.north);
+\draw[edge] (pcm.south) -- ++(0,-.24) -| (attack.north);
+\node[box,text width=3.65cm] (live) at (-4.65,-4.85)
+  {实时调音\\音名、频率、偏差};
+\node[box,text width=3.65cm] (demo) at (0,-4.85)
+  {整段扫音\\对齐音列，计算得分};
+\node[box,text width=3.65cm] (practice) at (4.65,-4.85)
+  {逐音跟谱\\识别击键，更新谱位};
+\draw[edge] (pitch.south) -- ++(0,-.36) -| (live.north);
+\draw[edge] (pitch.south) -- ++(0,-.36) -| (demo.north);
+\draw[edge] (pitch.south) -- ++(0,-.36) -| ([xshift=-1.05cm]practice.north);
+\draw[edge] (attack.east) -| ([xshift=1.55cm]practice.north);
+\node[box,text width=5.7cm] (oled) at (-3.45,-6.68)
+  {SSD1351 OLED\\显示读数、跟谱提示或扫音成绩};
+\node[box,text width=5.7cm] (pc) at (3.45,-6.68)
+  {电脑控制台\\选曲、切换模式、查看并保存记录};
+\draw[edge] (-3.45,-5.75) -- node[tag,right]{SPI 像素数据} (oled.north);
+\draw[{Stealth[length=2mm]}-{Stealth[length=2mm]},draw=water,thick]
+  (3.45,-5.75) -- node[tag,right]{USB 串口命令与结果} (pc.north);
 \end{tikzpicture}

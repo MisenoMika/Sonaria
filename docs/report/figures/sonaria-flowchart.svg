@@ -66,7 +66,7 @@
   </g>
   <g id="period-check">
     <path class="decision" d="M258 320 412 352 258 385 104 352Z"/>
-    <text x="258" y="357">首个有效谷点通过检查？</text>
+    <text x="258" y="357">找到通过判据的谷底？</text>
     <text class="branch" x="421" y="344">否</text>
     <text class="branch" x="276" y="399">是</text>
     <rect class="state" x="431" y="332" width="162" height="40" rx="4"/>
@@ -81,11 +81,11 @@
   <g id="tracker">
     <rect class="step" x="86" y="482" width="345" height="52" rx="4"/>
     <text x="258" y="505">⑤ 跨帧跟踪</text>
-    <text x="258" y="523">确认或维持音名；失去有效音时短暂保持</text>
+    <text x="258" y="523">确认或维持音名，失去有效音时短暂保持</text>
   </g>
   <g id="feedback">
     <rect class="step" x="86" y="557" width="345" height="46" rx="4"/>
-    <text x="258" y="577">⑥ 当前模式：调音 / 跟谱 / 滑奏</text>
+    <text x="258" y="577">⑥ 当前模式：调音 / 跟谱 / 扫音</text>
     <text x="258" y="595">按模式更新结果，送显示任务</text>
   </g>
   <g id="next-window">
