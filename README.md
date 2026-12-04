@@ -43,13 +43,17 @@ ERROR song=twinkle note=3/42 bar=1 beat=3 expected=G4 actual=F4
 
 ## 网页控制台
 
-烧录本仓库的 `practice` 固件，将 ESP32-S3 的 USB-to-UART 接口接到电脑，退出占用该串口的 `idf.py monitor`。站点所有者可直接打开[已部署的控制台](https://sonaria-device-console.cleanonyx5.chatgpt.site)。本地使用时，在仓库根目录启动静态网页服务：
+烧录本仓库的 `practice` 固件，将 ESP32-S3 的 USB-to-UART 接口接到电脑，退出占用该串口的 `idf.py monitor`。可用桌面 Chrome 或 Edge 直接打开 [console/dist/index.html](console/dist/index.html)。点击「连接设备」，在浏览器弹窗中选择开发板的串口，如 `CP2102N USB to UART Bridge Controller (ttyUSB0)`。请将网页与同目录的 JS、CSS 文件放在一起。
+
+站点所有者也可打开[已部署的控制台](https://sonaria-device-console.cleanonyx5.chatgpt.site)。如需通过 localhost 访问，在仓库根目录启动静态网页服务：
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory console/dist
 ```
 
 用桌面 Chrome 或 Edge 打开 [本机控制台](http://localhost:8000)，点击「连接设备」并选择串口。网页按 115200 波特连接，读取板上曲目与状态。选择「跟谱练习」、曲目和「开始」即可观察逐音判定。也可以切换到实时音高或扫音演示，或在终端直接输入固件指令。
+
+在 Linux 上，如果选中设备后立即提示 `The device has been lost`，且系统仍能看到串口，退出串口监视器后运行 `stty -F /dev/ttyUSB0 -a`。若看到 `min = 0; time = 0`，执行 `stty -F /dev/ttyUSB0 min 1 time 0` 后重新连接（按实际端口替换）。部分 Chromium 版本会把这种配置下的空读当作设备断开。[Chromium 串口读取实现](https://chromium.googlesource.com/chromium/src/+/main/services/device/serial/serial_io_handler_posix.cc)
 
 | 控制台指标 | 计算口径 |
 | --- | --- |

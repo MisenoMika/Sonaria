@@ -1,6 +1,7 @@
 # Project root: only version project sources, documentation, and fixtures.
 /*
 !/.gitignore
+!/AGENTS.md
 !/README.md
 !/CMakeLists.txt
 !/main/
