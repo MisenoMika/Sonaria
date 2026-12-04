@@ -7,7 +7,10 @@
   <meta name="description" content="通过 USB 串口控制 Sonaria ESP32-S3，查看并记录音高、跟谱准确率和识别延迟。">
   <title>Sonaria · 设备控制台</title>
   <link rel="stylesheet" href="console.css">
-  <script type="module" src="console.js"></script>
+  <!-- Ordered classic scripts also load when opened directly from disk. -->
+  <script defer src="protocol.js"></script>
+  <script defer src="records.js"></script>
+  <script defer src="console.js"></script>
 </head>
 <body>
   <header><div class="bar">
@@ -27,8 +30,15 @@
           <section class="scope" aria-labelledby="scope-title">
             <div class="scope-head"><h2 id="scope-title"><span class="scope-icon" aria-hidden="true">∿</span>信号监视器</h2><span class="scope-status" id="monitor-state">等待设备</span></div>
             <div class="scope-data"><div><span class="scope-label">当前音符</span><strong class="note" id="pitch">—</strong></div><div><span class="scope-label">基频</span><div class="frequency"><b id="frequency">—</b> Hz</div></div><div><span class="scope-label">输入电平</span><div class="frequency"><b id="level">—</b> dBFS</div></div></div>
-            <div class="plot"><div class="y-axis mono"><span>0</span><span>−30</span><span>−60</span><span>−90</span></div><div class="plot-area"><canvas id="signal" aria-label="最近十秒的输入电平趋势，单位 dBFS"></canvas><span id="plot-empty">等待电平数据</span></div></div>
-            <div class="scope-foot"><span><i></i> 输入电平</span><span class="mono">最近 10 s</span></div>
+            <div class="plot">
+              <span class="plot-y-title">输入电平（dBFS）</span>
+              <div class="y-axis mono" aria-hidden="true"><span>0</span><span>−30</span><span>−60</span><span>−90</span></div>
+              <div class="plot-area"><canvas id="signal" role="img" aria-label="横轴为相对当前时刻的时间，从 −10 到 0 秒；纵轴为输入电平，从 −90 到 0 dBFS。"></canvas><span id="plot-empty">等待电平数据</span></div>
+              <div class="x-axis">
+                <div class="time-ticks mono" aria-hidden="true"><span>−10</span><span>−5</span><span>0</span></div>
+                <span>相对当前时刻的时间（s）</span>
+              </div>
+            </div>
           </section>
           <div class="metrics">
             <section><h3 id="accuracy-label">跟谱准确率</h3><div><b id="accuracy">—</b><small>%</small></div><p id="accuracy-detail">正确次数 / 总判定次数</p></section>
