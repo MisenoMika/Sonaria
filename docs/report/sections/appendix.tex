@@ -14,7 +14,7 @@
 \code{pitch_analysis/pitch_detector.c} & \code{pitch_detect} 搜索周期并插值，\code{low_band_periodicity} 复核低音候选。\\
 \code{pitch_analysis/note_mapper.c} & \code{frequency_to_note} 由基频得到音名、八度和音分。\\
 \code{pitch_analysis/pitch_tracker.c} & \code{pitch_track} 用于跟谱，\code{pitch_track_live} 用于调音与扫音，两者均调用检测器并跨帧确认。\\
-\code{practice/note_event_detector.c} & \code{note_event_sample} 更新包络与起音时刻，\code{note_event_update} 配对确认音并产生击键事件。\\
+\code{practice/note_event_detector.c} & \code{note_event_sample} 更新声音强弱变化与起音时刻，\code{note_event_update} 配对确认音并产生击键事件。\\
 \code{practice/practice_session.c} & \code{practice_session_event} 推进谱位或记录错音。\\
 \code{practice/sweep_demo.c} & \code{sweep_demo_update} 记录音号变化，\code{sweep_demo_errors} 计算整段编辑距离。\\
 \code{practice/practice_control.c} & \code{practice_control_command} 处理模式与选曲命令。\\
@@ -22,7 +22,7 @@
 \end{tabularx}}
 \end{table}
 
-表~\ref{tab:code} 首行路径相对于源码根目录，其余路径相对于 \code{components/}。采样和跟踪参数分别见对应模块的 \code{include/audio_capture.h}、\code{include/pitch_detector.h} 和 \code{include/pitch_tracker.h}，包络及重弹的时间参数见 \code{practice/include/note_event_detector.h}。
+表~\ref{tab:code} 首行路径相对于源码根目录，其余路径相对于 \code{components/}。采样和跟踪参数分别见对应模块的 \code{include/audio_capture.h}、\code{include/pitch_detector.h} 和 \code{include/pitch_tracker.h}，声音强弱变化及重弹的时间参数见 \code{practice/include/note_event_detector.h}。
 
 \FloatBarrier
 \section{复现实验与数据来源}

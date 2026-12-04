@@ -57,7 +57,7 @@
     <text class="branch" x="421" y="188">否</text>
     <text class="branch" x="276" y="243">是</text>
     <rect class="state" x="431" y="176" width="162" height="40" rx="4"/>
-    <text x="512" y="201">本帧：静音</text>
+    <text x="512" y="201">静音：本帧无候选音</text>
   </g>
   <g id="difference">
     <rect class="step" x="86" y="248" width="345" height="52" rx="4"/>
@@ -70,18 +70,18 @@
     <text class="branch" x="421" y="344">否</text>
     <text class="branch" x="276" y="399">是</text>
     <rect class="state" x="431" y="332" width="162" height="40" rx="4"/>
-    <text x="512" y="357">本帧：不确定</text>
+    <text x="512" y="357">未找到可靠周期</text>
   </g>
   <g id="frequency">
     <rect class="step" x="86" y="404" width="345" height="52" rx="4"/>
-    <text x="258" y="427">④ 插值得周期，换算频率并检查范围</text>
-    <text x="258" y="445">有效频率 → 音名与音分</text>
+    <text x="258" y="427">④ 用谷底及左右两点估计小数周期</text>
+    <text x="258" y="445">采样率 ÷ 周期 → 基频；检查频率范围</text>
     <text class="branch" x="520" y="419">频率越界：不确定</text>
   </g>
   <g id="tracker">
     <rect class="step" x="86" y="482" width="345" height="52" rx="4"/>
-    <text x="258" y="505">⑤ 跨帧跟踪</text>
-    <text x="258" y="523">确认或维持音名，失去有效音时短暂保持</text>
+    <text x="258" y="505">⑤ 跨帧跟踪：有效基频换算为音名与音分偏差</text>
+    <text x="258" y="523">无有效音时：短暂保留已确认音，到期清除</text>
   </g>
   <g id="feedback">
     <rect class="step" x="86" y="557" width="345" height="46" rx="4"/>
