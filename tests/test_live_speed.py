@@ -6,10 +6,16 @@ import statistics
 import struct
 import subprocess
 import wave
+from itertools import groupby
 from pathlib import Path
 
 RATE = 16000
 NOTES = list(range(60, 85)) + list(range(83, 59, -1))
+
+
+def replay_frames(executable, pcm):
+    output = subprocess.check_output([executable], input=pcm)
+    return [tuple(map(int, line.split())) for line in output.splitlines()]
 
 
 def evaluate(executable, duration, piano, noise, wav_dir=None):
@@ -32,14 +38,12 @@ def evaluate(executable, duration, piano, noise, wav_dir=None):
         with wave.open(str(wav_dir / f"live_{duration}ms.wav"), "wb") as wav:
             wav.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
             wav.writeframes(audio)
-    output = subprocess.check_output([executable], input=audio).decode()
     delays = {}
     wrong = 0
     confirmed = 0
     transitions = []
     previous = None
-    for line in output.splitlines():
-        sample, midi, state = map(int, line.split())
+    for sample, midi, state in replay_frames(executable, audio):
         idx = (sample - start - 1) // count
         if state == 2 and midi != previous:
             transitions.append(midi)
@@ -58,11 +62,36 @@ def evaluate(executable, duration, piano, noise, wav_dir=None):
     return len(delays), median, transitions == NOTES
 
 
+def check_recorded_transitions(executable):
+    fixtures = Path(__file__).with_name("fixtures")
+    for direction, notes in (("up", [48, 50, 52, 53, 55, 57, 59, 60]),
+                             ("down", [57, 55, 53, 52, 50, 48])):
+        with wave.open(str(fixtures / f"low_piano_{direction}.wav"), "rb") as wav:
+            pcm = wav.readframes(wav.getnframes())
+        frames = replay_frames(executable, pcm)
+        confirmed = [i for i, (_, _, state) in enumerate(frames) if state == 2]
+        assert confirmed, f"{direction}: no confirmed notes"
+        # Include every display update between the first and last confirmations.
+        visible = [midi for _, midi, _ in frames[confirmed[0]:confirmed[-1] + 1]]
+        sequence = [midi for midi, _ in groupby(visible)]
+        assert sequence == notes, f"{direction}: displayed MIDI sequence {sequence}"
+
+
 def check_noise(executable):
     rng = random.Random(21)
     audio = struct.pack(f"<{RATE}h", *(rng.randint(-12000, 12000) for _ in range(RATE)))
-    output = subprocess.check_output([executable], input=audio).decode()
-    assert all(int(line.split()[2]) != 2 for line in output.splitlines()), "noise confirmed as a note"
+    assert all(state != 2 for _, _, state in replay_frames(executable, audio)), "noise confirmed as a note"
+
+    # After a confirmed A4, both silence and sustained noise must clear the display.
+    tone = struct.pack("<4096h", *(int(12000 * math.sin(2 * math.pi * 440 * i / RATE))
+                                   for i in range(4096)))
+    for tail, hold_ms in ((bytes(len(audio)), 48), (audio, 128)):
+        frames = replay_frames(executable, tone + tail)
+        last_confirmed = max(sample for sample, midi, state in frames if midi == 69 and state == 2)
+        assert last_confirmed >= len(tone) // 2
+        deadline = last_confirmed + hold_ms * RATE // 1000
+        assert frames[-1][0] > deadline
+        assert all(midi == -1 for sample, midi, _ in frames if sample > deadline)
 
 
 def main():
@@ -81,6 +110,7 @@ def main():
         piano = GrandPiano()
     if args.check:
         check_noise(args.executable)
+        check_recorded_transitions(args.executable)
     for duration in (80, 100, 120, 150, 200):
         hit, delay, exact = evaluate(args.executable, duration, piano, args.noise, args.wav_dir)
         if args.check and duration >= (80 if args.noise <= 300 else 100):

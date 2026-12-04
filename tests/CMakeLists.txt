@@ -27,6 +27,11 @@ sonaria_test(melody_tests test_melody.c ${PITCH}/melody_detector.c ${PITCH}/pitc
 find_package(Python3 COMPONENTS Interpreter QUIET)
 find_program(SONARIA_FFMPEG ffmpeg)
 find_program(SONARIA_HOST_CC cc)
+find_program(SONARIA_CHROME NAMES google-chrome-stable google-chrome chromium chromium-browser)
+if(Python3_Interpreter_FOUND AND SONARIA_CHROME)
+    add_test(NAME console_file_connect COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_console_file.py ${SONARIA_CHROME})
+endif()
 if(Python3_Interpreter_FOUND AND SONARIA_FFMPEG AND SONARIA_HOST_CC AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../assets/twinkle_twinkle.mp3")
     add_test(NAME score_twinkle COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/simulate_score.py --mode melody --check)
 endif()
