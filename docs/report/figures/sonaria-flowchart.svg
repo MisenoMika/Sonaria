@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="612" height="651" viewBox="24 28 612 651"
+<svg xmlns="http://www.w3.org/2000/svg" width="612" height="830" viewBox="24 28 612 830"
      xml:lang="zh-CN" role="img" aria-labelledby="title description">
   <title id="title">ESP32-S3 的逐帧音高识别与反馈流程</title>
   <desc id="description">新样本填入滑动窗口后，依次判断声音门限、检查差分谷点、估计周期并换算频率。
-    静音、未通过谷点检查和频率越界的帧也进入跨帧跟踪。按当前模式更新显示后，滑动窗口并接收下一批样本。</desc>
+    找到谷底后，先判断是否满足低音复核条件：满足时执行 8 点分组的低音复核，再进入插值；
+    不满足时直接进入插值。静音、未通过谷点检查和频率越界的帧也进入跨帧跟踪。
+    按当前模式更新显示后，滑动窗口并接收下一批样本。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7"
             markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
@@ -20,7 +22,7 @@
       .branch { font-size: 12px; }
     </style>
   </defs>
-  <rect x="24" y="28" width="612" height="651" fill="#fff"/>
+  <rect x="24" y="28" width="612" height="830" fill="#fff"/>
 
   <g class="edges">
     <!-- Main path, from the new samples down to the sliding window. -->
@@ -28,18 +30,22 @@
     <path d="M258 148 V163" marker-end="url(#arrow)"/>
     <path d="M258 229 V248" marker-end="url(#arrow)"/>
     <path d="M258 300 V320" marker-end="url(#arrow)"/>
-    <path d="M258 385 V404" marker-end="url(#arrow)"/>
-    <path d="M258 456 V482" marker-end="url(#arrow)"/>
-    <path d="M258 534 V557" marker-end="url(#arrow)"/>
-    <path d="M258 603 V632" marker-end="url(#arrow)"/>
+    <path d="M258 385 V400" marker-end="url(#arrow)"/>
+    <path d="M258 464 V484" marker-end="url(#arrow)"/>
+    <path d="M258 532 V556" marker-end="url(#arrow)"/>
+    <path d="M258 608 V632" marker-end="url(#arrow)"/>
+    <path d="M258 680 V703" marker-end="url(#arrow)"/>
+    <path d="M258 747 V772" marker-end="url(#arrow)"/>
     <!-- The three exceptional outcomes join the tracker from the right. -->
     <path d="M406 196 H431" marker-end="url(#arrow)"/>
     <path d="M412 352 H431" marker-end="url(#arrow)"/>
-    <path d="M593 196 H623 V508 H431" marker-end="url(#arrow)"/>
-    <path d="M593 352 H623" marker-end="url(#arrow)"/>
-    <path d="M431 430 H623" marker-end="url(#arrow)"/>
+    <path d="M593 196 H623 V656 H431" marker-end="url(#arrow)"/>
+    <path d="M593 352 H623"/>
+    <path d="M431 582 H623"/>
+    <!-- The no-recheck branch bypasses the low-note block and rejoins the main path. -->
+    <path d="M406 432 H520 V546 H258" marker-end="url(#arrow)"/>
     <!-- The next batch enters the same PCM window. -->
-    <path d="M92 651 H37 V118 H86" marker-end="url(#arrow)"/>
+    <path d="M92 810 H37 V118 H86" marker-end="url(#arrow)"/>
   </g>
 
   <g id="input">
@@ -62,7 +68,7 @@
   <g id="difference">
     <rect class="step" x="86" y="248" width="345" height="52" rx="4"/>
     <text x="258" y="271">③ 比较不同延迟的波形</text>
-    <text x="258" y="289">计算差分 d(τ) 与归一化差分 D(τ)</text>
+    <text x="258" y="289">计算差分与归一化差分</text>
   </g>
   <g id="period-check">
     <path class="decision" d="M258 320 412 352 258 385 104 352Z"/>
@@ -72,24 +78,35 @@
     <rect class="state" x="431" y="332" width="162" height="40" rx="4"/>
     <text x="512" y="357">未找到可靠周期</text>
   </g>
+  <g id="bass-gate">
+    <path class="decision" d="M258 400 406 432 258 464 110 432Z"/>
+    <text x="258" y="437">满足低音复核条件？</text>
+    <text class="branch" x="276" y="482">满足</text>
+    <text class="branch" x="421" y="422">不满足</text>
+  </g>
+  <g id="bass-recheck">
+    <rect class="step" x="86" y="484" width="345" height="48" rx="4"/>
+    <text x="258" y="505">低音复核</text>
+    <text x="258" y="523">8 点分组复核周期</text>
+  </g>
   <g id="frequency">
-    <rect class="step" x="86" y="404" width="345" height="52" rx="4"/>
-    <text x="258" y="427">④ 用谷底及左右两点估计小数周期</text>
-    <text x="258" y="445">采样率 ÷ 周期 → 基频；检查频率范围</text>
-    <text class="branch" x="520" y="419">频率越界：不确定</text>
+    <rect class="step" x="86" y="556" width="345" height="52" rx="4"/>
+    <text x="258" y="578">④ 用谷底及左右两点估计小数周期</text>
+    <text x="258" y="596">采样率 ÷ 周期 → 基频；检查频率范围</text>
+    <text class="branch" x="520" y="570">频率越界：不确定</text>
   </g>
   <g id="tracker">
-    <rect class="step" x="86" y="482" width="345" height="52" rx="4"/>
-    <text x="258" y="505">⑤ 跨帧跟踪：有效基频换算为音名与音分偏差</text>
-    <text x="258" y="523">无有效音时：短暂保留已确认音，到期清除</text>
+    <rect class="step" x="86" y="632" width="345" height="48" rx="4"/>
+    <text x="258" y="653">⑤ 跨帧跟踪：有效基频换算为音名与音分偏差</text>
+    <text x="258" y="671">无有效音时：短暂保留已确认音，到期清除</text>
   </g>
   <g id="feedback">
-    <rect class="step" x="86" y="557" width="345" height="46" rx="4"/>
-    <text x="258" y="577">⑥ 当前模式：调音 / 跟谱 / 扫音</text>
-    <text x="258" y="595">按模式更新结果，送显示任务</text>
+    <rect class="step" x="86" y="703" width="345" height="44" rx="4"/>
+    <text x="258" y="722">⑥ 当前模式：调音 / 跟谱 / 扫音</text>
+    <text x="258" y="740">按模式更新结果，送显示任务</text>
   </g>
   <g id="next-window">
-    <ellipse class="terminal" cx="258" cy="651" rx="166" ry="19"/>
-    <text x="258" y="656">滑动窗口，接收下一批样本</text>
+    <ellipse class="terminal" cx="258" cy="791" rx="166" ry="19"/>
+    <text x="258" y="796">滑动窗口，接收下一批样本</text>
   </g>
 </svg>
