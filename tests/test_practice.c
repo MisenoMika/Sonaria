@@ -271,7 +271,10 @@ int main(void)
     CHECK(command("restart") && ctrl.engine.session.position == 0 &&
           ctrl.engine.session.errors == 0);
     reset();
-    tone(261.6256f, 1200, .05f);
+    // A clean first note confirms after the initial frame and one demo hop.
+    tone(261.6256f, 80, .05f);
+    CHECK(ctrl.engine.session.position == 1);
+    tone(261.6256f, 1120, .05f);
     CHECK(ctrl.engine.session.position == 1 && ctrl.engine.session.errors == 0);
     tone(0, 100, 0);
     tone(261.6256f, 500, .05f);
