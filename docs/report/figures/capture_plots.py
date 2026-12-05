@@ -209,10 +209,10 @@ def plot_low_detail():
     raw = [y - y.mean() for y in raw]
 
     for column, traces, title, ylabel in (
-            (0, raw, "（a）复核窗内的原始波形", "去均值振幅（FS）"),
+            (0, raw, "（a）复核窗内的原始波形", "去均值振幅（‰ FS）"),
             (1, grouped, "（b）8 点分组后的波形", "去均值振幅（‰ FS）")):
         ax = fig.add_subplot(grid[0, column])
-        scale = 1 if column == 0 else 1000
+        scale = 1000
         width = 1 if column == 0 else 8
         offset = 0 if column == 0 else 3.5
         x = (np.arange(len(traces[0])) * width + offset) / RATE * 1000
@@ -240,24 +240,35 @@ def plot_low_detail():
     plt.close(fig)
 
 
-def plot_reattack():
+def plot_spine():
     capture = data("a2-pcm-capture.csv")
     env = data("a2-envelope.csv")
     frames = data("a2-frames.csv")
     events = data("a2-events.csv")
-    fig = plt.figure(figsize=(9.2, 4.4), layout="constrained")
-    grid = fig.add_gridspec(3, 1, height_ratios=(1.0, .9, 1.0), hspace=.12)
+    fig = plt.figure(figsize=(9.6, 4.8), layout="constrained")
+    grid = fig.add_gridspec(3, 1, height_ratios=(1.0, .9, 1.05), hspace=.12)
+
+    frame_start, frame_end = 12288 / RATE, 13312 / RATE
+    event_times = events["sample"] / RATE
 
     ax = fig.add_subplot(grid[0])
     ax.plot(capture["sample"] / RATE, capture["normalized"], color=GREY, lw=.55)
-    for event in events:
-        ax.axvline(event["sample"] / RATE, color=RUST, ls="--", lw=1.1)
-    ax.set(ylabel="归一化振幅（FS）", xlim=(0, 3))
+    ax.axvspan(frame_start, frame_end, color=RUST, alpha=.22, lw=0)
+    ax.annotate("分析帧 64 ms", xy=(frame_end, .050),
+                xytext=(.06, .064), color=RUST, fontsize=8,
+                arrowprops={"arrowstyle": "->", "color": RUST, "lw": .8})
+    for t in event_times:
+        ax.axvline(t, color=RUST, ls="--", lw=1.0)
+    ax.set(ylabel="归一化振幅（FS）", xlim=(0, 3), ylim=(-.055, .075))
     ax.tick_params(labelbottom=False)
 
     ax = fig.add_subplot(grid[1], sharex=ax)
     ax.plot(env["sample"] / RATE, env["rms"], color=BLUE, lw=1.0)
     ax.axhline(5.6234e-4, color=RUST, ls=":", lw=1.0, label="静音门限")
+    for attack in (9664, 18624):
+        ax.axvline(attack / RATE, color="#8a6d3b", ls="-.", lw=.9)
+    for t in event_times:
+        ax.axvline(t, color=RUST, ls="--", lw=1.0)
     ax.set(ylabel="短时 RMS（FS）", yscale="log", ylim=(2e-4, .04))
     ax.set_yticks([2e-4, 1e-3, 1e-2, 4e-2])
     ax.set_yticklabels(["0.0002", "0.001", "0.01", "0.04"])
@@ -265,18 +276,110 @@ def plot_reattack():
     ax.tick_params(labelbottom=False)
 
     ax = fig.add_subplot(grid[2], sharex=ax)
+    state_style = {1: ("#d9a441", .14, "候选待确认"),
+                   2: (BLUE, .10, "已确认"),
+                   3: (GREY, .13, "保持")}
+    t = frames["sample"] / RATE
+    state = frames["state"].astype(int)
+    start = 0
+    for i in range(1, len(frames) + 1):
+        if i == len(frames) or state[i] != state[start]:
+            style = state_style.get(state[start])
+            if style:
+                ax.axvspan(t[start] - .016, t[i - 1], color=style[0],
+                           alpha=style[1], lw=0, label=style[2])
+            start = i
     valid = frames["raw_hz"] > 0
-    ax.scatter(frames["sample"][valid] / RATE, frames["raw_hz"][valid], s=8,
-               color="#69777c", label="候选频率")
-    confirmed = frames["state"] == 2
-    ax.scatter(frames["sample"][confirmed] / RATE, frames["tracked_hz"][confirmed],
-               color=BLUE, s=12, marker="x", label="确认频率")
-    for i, event in enumerate(events):
-        ax.axvline(event["sample"] / RATE, color=RUST, ls="--", lw=1.1,
+    ax.scatter(t[valid], frames["raw_hz"][valid], s=8, color="#69777c",
+               label="逐帧候选")
+    held = frames["tracked_hz"] > 0
+    ax.plot(t[held], frames["tracked_hz"][held], color=BLUE, lw=1.0,
+            marker="x", ms=3, label="跟踪输出")
+    for i, onset in enumerate(event_times):
+        ax.axvline(onset, color=RUST, ls="--", lw=1.0,
                    label="C4 演奏事件" if i == 0 else None)
-    ax.set(xlabel="相对采集起点的时间（s）", ylabel="频率（Hz）", xlim=(0, 3))
-    ax.legend(loc="lower left", ncol=3, frameon=False, fontsize=8)
-    fig.savefig(HERE / "c4-reattack.pdf")
+    ax.annotate("事件 1：C4", xy=(event_times[0], 264.6),
+                xytext=(.90, 266.4), color=RUST, fontsize=8,
+                arrowprops={"arrowstyle": "->", "color": RUST, "lw": .8})
+    ax.annotate("事件 2：C4 重弹", xy=(event_times[1], 264.6),
+                xytext=(1.55, 266.4), color=RUST, fontsize=8,
+                arrowprops={"arrowstyle": "->", "color": RUST, "lw": .8})
+    ax.set(xlabel="相对采集起点的时间（s）", ylabel="频率（Hz）",
+           xlim=(0, 3), ylim=(258, 268))
+    handles, labels = ax.get_legend_handles_labels()
+    unique = dict(zip(labels, handles))
+    ax.legend(unique.values(), unique.keys(), loc="lower left", ncol=3,
+              frameon=False, fontsize=7.5)
+    fig.savefig(HERE / "a2-spine.pdf")
+    plt.close(fig)
+
+
+def plot_a2_frame():
+    frame = data("a2-frame.csv")["normalized"]
+    yin = data("a2-yin.csv")
+    fig = plt.figure(figsize=(10.4, 4.6), layout="constrained")
+    grid = fig.add_gridspec(2, 3, height_ratios=(1, 1.05), hspace=.46, wspace=.30)
+
+    index = np.arange(1024)
+    ax = fig.add_subplot(grid[0, :])
+    ax.plot(index, frame, color=BLUE, lw=.8)
+    ax.axvspan(311, 822, color=BLUE, alpha=.12, lw=0)
+    ax.axvspan(311 + 61, 822 + 61, color=RUST, alpha=.12, lw=0)
+    ax.text(318, .061, "311–822", color=BLUE, fontsize=8, va="bottom")
+    ax.text(590, .061, "372–883（τ=61）", color=RUST, fontsize=8, va="bottom")
+    ax.set(title="（a）分析帧 [12288, 13312) 与两段比较窗",
+           xlabel="帧内样本索引", ylabel="归一化振幅（FS）",
+           xlim=(0, 1023), ylim=(-.055, .075))
+
+    ax = fig.add_subplot(grid[1, 0])
+    positive = yin["lag"] >= 1
+    ax.plot(yin["lag"][positive], yin["difference"][positive], color=BLUE, lw=1.2)
+    for lag, label, offset in ((30, "30 点", (6, -14)), (61, "61 点", (6, 10))):
+        value = yin["difference"][yin["lag"] == lag].item()
+        ax.plot(lag, value, "o", color=RUST, ms=4)
+        ax.annotate(label, (lag, value), xytext=offset, textcoords="offset points",
+                    fontsize=8, color=RUST)
+    ax.set(title="（b）原始差分函数", xlabel="延迟（采样点）",
+           ylabel="平方差之和（FS²）", xlim=(1, 100), yscale="log",
+           ylim=(1e-3, 2))
+    ax.set_yticks([1e-3, 1e-2, 1e-1, 1])
+    ax.set_yticklabels(["0.001", "0.01", "0.1", "1"])
+
+    ax = fig.add_subplot(grid[1, 1])
+    ax.plot(yin["lag"][positive], yin["cmnd"][positive], color=BLUE, lw=1.2)
+    ax.axhline(.15, color=RUST, ls="--", lw=1.0, label="门限 0.15")
+    ax.plot(61, yin["cmnd"][yin["lag"] == 61], "o", color=RUST, ms=5)
+    ax.annotate("61 点谷底\n$D=0.01399$",
+                xy=(61, yin["cmnd"][yin["lag"] == 61].item()),
+                xytext=(.42, .12), textcoords="axes fraction", fontsize=8,
+                color=RUST, arrowprops={"arrowstyle": "->", "color": RUST, "lw": .8})
+    ax.set(title="（c）归一化差分与门限", xlabel="延迟（采样点）",
+           ylabel="归一化差分", xlim=(1, 100), yscale="log",
+           ylim=(5e-3, 3))
+    ax.set_yticks([1e-2, 1e-1, 1])
+    ax.set_yticklabels(["0.01", "0.1", "1"])
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+
+    ax = fig.add_subplot(grid[1, 2])
+    lags = np.arange(59, 64)
+    values = yin["difference"][np.isin(yin["lag"], lags)]
+    ax.plot(lags, values, "o", color=BLUE, ms=5, label="原始差分")
+    fit_x = np.linspace(59, 63, 100)
+    coeff = np.polyfit([60, 61, 62], yin["difference"][60:63], 2)
+    ax.plot(fit_x, np.polyval(coeff, fit_x), color=RUST, lw=1.3,
+            label="抛物线拟合")
+    ax.axvline(60.730, color=GREY, ls=":", lw=1.0)
+    ax.annotate("$\\tau+\\delta$=60.730 点\n$\\hat f$=263.460 Hz",
+                xy=(60.730, .006), xytext=(.05, .70), textcoords="axes fraction",
+                fontsize=8, color=RUST,
+                arrowprops={"arrowstyle": "->", "color": RUST, "lw": .8})
+    ax.set(title="（d）谷底附近的插值", xlabel="延迟（采样点）",
+           ylabel="平方差之和（FS²）", xlim=(59, 63))
+    ax.legend(frameon=True, framealpha=.88, edgecolor="none", fontsize=7,
+              loc="upper right")
+    for panel in fig.axes:
+        panel.grid(axis="y", alpha=.18)
+    fig.savefig(HERE / "a2-frame.pdf")
     plt.close(fig)
 
 
@@ -286,4 +389,5 @@ if __name__ == "__main__":
     plot_windows()
     plot_period()
     plot_low_detail()
-    plot_reattack()
+    plot_spine()
+    plot_a2_frame()
