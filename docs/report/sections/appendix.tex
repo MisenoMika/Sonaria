@@ -31,13 +31,13 @@
 \srcpath{components/pitch_analysis/pitch_detector.c} &
 \code{pitch_detect} 搜索候选周期，用谷底及左右两点细化周期估计，再换算基频。\code{low_band_periodicity} 复核低音候选周期。\\
 \srcpath{components/pitch_analysis/include/pitch_detector.h} &
-定义 1024 点帧长、512 点默认帧移、80--2000 Hz 检测范围、静音门限和最大计算延迟。\\
+定义 1024 点帧长、默认每次分析前进 512 点、80--2000 Hz 检测范围、静音门限和最大计算延迟。\\
 \srcpath{components/pitch_analysis/note_mapper.c} &
 \code{frequency_to_note} 根据基频确定音名和八度，并计算相对该音参考频率的音分偏差。\\
 \srcpath{components/pitch_analysis/pitch_tracker.c} &
 \code{pitch_track} 用于跟谱，\code{pitch_track_live} 用于调音与扫音。两者均调用基频检测器，并根据连续多帧的结果确认或维持音名。\\
 \srcpath{components/pitch_analysis/include/pitch_tracker.h} &
-定义新音确认所需的帧数、确认与维持音名的周期得分门限、音高丢失后的保持时长，以及调音与扫音使用的 256 点帧移。\\
+定义新音确认所需的帧数、确认与维持音名的周期得分门限、音高丢失后的保持时长，以及调音与扫音每次分析前进 256 点。\\
 \srcpath{components/practice/note_event_detector.c} &
 \code{note_event_sample} 根据声音强弱变化记录音符起始的候选时刻。\code{note_event_update} 检查当前音名，%
 判断同音重弹时将已确认的音高与音符起始的候选配对，生成击键事件。\\

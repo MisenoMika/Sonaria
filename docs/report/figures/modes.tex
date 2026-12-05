@@ -17,7 +17,7 @@
 \node[box,text width=5.5cm] (pitch) at (-3.25,-3.15)
   {1024 点分帧，估计周期并跨帧确认\\输出音号、频率（Hz）与音分偏差};
 \node[box,text width=5.5cm] (attack) at (3.25,-3.15)
-  {每 64 个新样本求 RMS 包络\\输出起音时刻（采样点）};
+  {每 64 个新样本算一次 RMS 响度\\输出起音时刻（采样点）};
 \draw[edge] (pcm.south) -- ++(0,-.24) -| (pitch.north);
 \draw[edge] (pcm.south) -- ++(0,-.24) -| (attack.north);
 \node[box,text width=3.65cm] (live) at (-4.65,-4.85)

@@ -52,7 +52,7 @@ unzip docs/report/data/measurement-records.zip 'experiments/fixtures/*'
 | 3.2 节图 6、图 7、表 3 与表 4，C4 重弹 | 同批 `A2_reattack-01/`，钢琴 C4 两次 | 原始 `env.csv`、`frame.csv`、`event.csv`；`data/a2-pcm-capture.csv`、`a2-frame.csv`、`a2-yin.csv`、`a2-envelope.csv`、`a2-frames.csv`、`a2-events.csv` 和 `figures/capture_plots.py`。逐帧差分按式 (2) 在该帧上复算 |
 | 3.7 节，跟谱错音事件 | `20261130-204447-board/D_wrong-01/` 的串口事件，第三谱位应弹 G4、实弹 F4 | `data/d-wrong-spine.csv`、`d-wrong-events.csv`；原始串口的样本号除以 16000 得到秒 |
 | 3.5 节表 7、图 9，全音域单音分类 | 12 月 3 日 H 组 `20261203-182156-board`，正弦音、采样钢琴音各 20 轮，板端启动日志中的 ELF SHA-256 前缀为 `2d106aa28` | `data/note-confusion-{sine,piano}.csv`、`data/note-confusion-trials.csv` 及 `data/h-board-records.zip` |
-| 3.6 节表 8 与表 9，快速换音 | `20261130-204447-board` 原始串口，`20261130-204447-board-analysis` 包络对齐，基线镜像 `1783142fa383`。PC 参数对照来自仓库 `docs/LIVE_SPEED.md` 的同一批钢琴 49 音实验 | `data/bf-trials.csv`、`bf-summary.csv`，仓库 `experiments/scripts/reanalyze.py`、`summarize.py`。PC 比较脚本为 `tests/test_live_speed.py` |
+| 3.6 节表 8 与表 9，快速换音 | `20261130-204447-board` 原始串口，`20261130-204447-board-analysis` 按响度曲线对齐时间，基线镜像 `1783142fa383`。PC 参数对照来自仓库 `docs/LIVE_SPEED.md` 的同一批钢琴 49 音实验 | `data/bf-trials.csv`、`bf-summary.csv`，仓库 `experiments/scripts/reanalyze.py`、`summarize.py`。PC 比较脚本为 `tests/test_live_speed.py` |
 | 3.7 节表 11 与表 12，跟谱与扫音 | 同一基线的 `D_normal`、`D_reattack`、`D_wrong` 各三轮；E 组为 150 ms 钢琴，`20261130-210144-board` 的 G 组为 300 ms 增益 1.8 纯音 | `data/bf-trials.csv`、`d-wrong-events.csv`、`sweep-sequences.txt`、`g-sweeps.csv`，G 批次另含关闭调试输出的 `debug-off-demo.txt` |
 | 3.3 节图 8 与 3.4 节，固定录音低音复核 | `low-pcm-20261130-212507`。截取下行样本 [6400, 26000)、上行 [6400, 30800)，两版处理相同 PCM。提交 `cfb5844` 与 `c7f5248` | `data/low_piano_down.wav`、`low_piano_up.wav`、`low-note-frames.csv`。仓库 `experiments/scripts/low_note_comparison.py` 逐帧运行两个提交，`figures/capture_plots.py` 绘制图 8 |
 | 3.4 节表 5 与表 6，独立声学复测与固定录音对照 | `bass-baseline-20261130-212745`、`bass-optimized-20261130-213003`。基线版与复核版的镜像指纹前缀分别为 `1783142fa383` 和 `91f96c2039d8`。快速和加噪音阶的补录批次为 `bass-control-pcm-20261130-213222` | `data/ab-baseline.json`、`ab-optimized.json`、`sweep-sequences.txt` 及 `paired-controls.json`。两个 `*-setup.json` 保存完整镜像、检测器与输入文件的 SHA-256 |
@@ -60,7 +60,7 @@ unzip docs/report/data/measurement-records.zip 'experiments/fixtures/*'
 | 3.7 节，最终 1.5 s 窗口 | 最终固件独立的 A4 → C5 超时验证 | `data/window-trace.txt` 保留设备 TRACE、音符序列和结算；以样本号算相邻音间隔和静止时长 |
 | PC 仿真 | `20261130-204721-host` 的 21 个场景。既有 PC 正弦扫描及两首曲目的回放另见仓库 `tests/test_pitch.c`、`docs/PRACTICE_TEST.md` | `data/pc-matrix.csv` 与项目的 `tests/`；PC 数据按数字样本位置计时 |
 
-原始记录压缩包包含上述板端批次的输入 WAV、音符标注 JSON、串口日志以及 A 组的逐样本记录。低音补录以带符号的 32 位字存储 PCM24。B 至 F 组的统计值取自重新对齐参考音频和板端包络后的分析结果。
+原始记录压缩包包含上述板端批次的输入 WAV、音符标注 JSON、串口日志以及 A 组的逐样本记录。低音补录以带符号的 32 位字存储 PCM24。B 至 F 组的统计值取自按响度曲线重新确定时间偏移后的分析结果。
 
 在完整 Sonaria Git 工作区的根目录运行以下命令，可根据两个历史提交和两段固定录音重新生成逐帧 CSV 与低音复核图。报告中的图 8 由本目录的 `figures/capture_plots.py` 从 `data/` 重新绘制。
 
@@ -73,7 +73,7 @@ uv run --project experiments python docs/report/figures/capture_plots.py
 
 H 组于 2026 年 12 月 3 日 18:21 至 18:50 采集。CS43131 驱动外置扬声器播放参考音频，INMP441 拾音，ESP32-S3 在 live 模式下输出识别结果。每轮覆盖 E2–B6 的 56 个音，钢琴和正弦音各实播 20 轮。每音只取对齐音符起始后 256 ms 起一个帧移内的第一帧，分母包括错分与未确认。正弦正确 1025/1120，钢琴正确 1034/1120。
 
-两种音色的计数矩阵见 [正弦](data/note-confusion-sine.csv) 和 [采样钢琴](data/note-confusion-piano.csv)。[2240 次逐音记录](data/note-confusion-trials.csv) 给出轮次、参考音、决策及实际帧的样本号、输出 MIDI、跟踪状态和计入的类别。[H 组原始记录](data/h-board-records.zip) 保存两份参考 WAV 和标注、40 轮的原始串口日志（含逐帧 TRACE 和 BLOCK 包络）、输入哈希、逐轮结果与汇总。板端采集数据为串口遥测。
+两种音色的计数矩阵见 [正弦](data/note-confusion-sine.csv) 和 [采样钢琴](data/note-confusion-piano.csv)。[2240 次逐音记录](data/note-confusion-trials.csv) 给出轮次、参考音、决策及实际帧的样本号、输出 MIDI、跟踪状态和计入的类别。[H 组原始记录](data/h-board-records.zip) 保存两份参考 WAV 和标注、40 轮的原始串口日志（含逐帧 TRACE 和 BLOCK 响度块）、输入哈希、逐轮结果与汇总。板端采集数据为串口遥测。
 
 从完整源码根目录执行下列命令，可在 `experiments/results/20261203-182156-board-analysis/confusion/` 中根据原始记录重新生成 PDF 和计数矩阵。已有原始批次可直接执行第二条命令。
 
