@@ -349,10 +349,16 @@ def main():
     p.add_argument("--case",default="*",help="fixture glob, e.g. C_*")
     p.add_argument("--port",default="/dev/ttyUSB0")
     p.add_argument("--baud",type=int,default=None,help="default 460800 for capture, 115200 otherwise")
-    p.add_argument("--once",action="store_true")
+    rounds = p.add_mutually_exclusive_group()
+    rounds.add_argument("--repeat", type=int, metavar="N",
+                        help="run each selected case N times (default: fixture repeat)")
+    rounds.add_argument("--once", dest="repeat", action="store_const", const=1,
+                        help="run each selected case once (same as --repeat 1)")
     p.add_argument("--audio-target",help="PipeWire sink node name or serial; H defaults to the CS43131, other cases use aplay")
     p.add_argument("--conditions",default="",help="speaker, volume, distance, ambient conditions")
     a=p.parse_args()
+    if a.repeat is not None and a.repeat < 1:
+        p.error("--repeat must be a positive integer")
     cases=sorted((BASE/"fixtures").glob(a.case+".json"))
     if not cases:
         p.error("no fixtures; run fixtures.py")
@@ -388,13 +394,13 @@ def main():
                                                      for p in sorted(source_files)},indent=2))
     routes = set(audio_targets.values())
     batch_target = routes.pop() if len(routes) == 1 else None
-    (run/"metadata.json").write_text(json.dumps(dict(backend=a.backend,revision=revision,conditions=a.conditions,port=a.port,baud=a.baud,audio_target=batch_target,audio_targets=audio_targets,dirty=dirty),indent=2))
+    (run/"metadata.json").write_text(json.dumps(dict(backend=a.backend,revision=revision,conditions=a.conditions,port=a.port,baud=a.baud,audio_target=batch_target,audio_targets=audio_targets,dirty=dirty,repeat_override=a.repeat),indent=2))
     results=[]
     for file, case in zip(cases, fixtures):
         wav=file.with_suffix(".wav")
         with wave.open(str(wav),"rb") as f:
             pcm=f.readframes(f.getnframes())
-        repetitions = 1 if a.once else case["repeat"]
+        repetitions = a.repeat if a.repeat is not None else case["repeat"]
         for i in range(1, repetitions + 1):
             if a.backend == "board":
                 print(f"{case['name']} 第 {i}/{repetitions} 轮，连接 {a.port}", flush=True)

@@ -202,9 +202,8 @@ void app_main(void)
                     last_attack = d->attack_sample;
                 }
                 bool live = control.mode != PRACTICE_MODE_SCORE;
-                if (++report_count >= (live ? 6 : 3) || r->tracking != previous ||
-                    midi != previous_midi || event)
-                {
+                if (++report_count >= 6 || r->tracking != previous ||
+                    midi != previous_midi || event) {
                     char note[8], target[8];
                     practice_note_name(midi, note, sizeof note);
                     const practice_session_t *s = &control.engine.session;
@@ -213,13 +212,19 @@ void app_main(void)
                                            ? s->score->notes[s->position].midi
                                            : -1,
                                        target, sizeof target);
-                    printf("DEBUG pitch mode=%s frequency=%.2f note=%s target=%s tracking=%s "
+                    printf("DEBUG pitch mode=%s frequency=%.2f note=%s "
+                           "target=%s tracking=%s "
                            "candidate=%d "
-                           "count=%u/%d confidence=%.3f dBFS=%.1f compute_us=%" PRId64 "\n",
-                           control.mode == PRACTICE_MODE_DEMO ? "demo" : live ? "live" : "practice",
-                           r->pitch.frequency_hz, note, target, pitch_tracking_name(r->tracking),
-                           r->candidate_midi, r->candidate_frames, live ? PITCH_LIVE_CONFIRM_FRAMES : PITCH_CONFIRM_FRAMES,
-                           r->raw.confidence, 20.0f * log10f(fmaxf(r->raw.rms, 1e-12f)), compute);
+                           "count=%u/%d confidence=%.3f dBFS=%.1f "
+                           "compute_us=%" PRId64 "\n",
+                           control.mode == PRACTICE_MODE_DEMO ? "demo"
+                           : live                             ? "live"
+                                                              : "practice",
+                           r->pitch.frequency_hz, note, target,
+                           pitch_tracking_name(r->tracking), r->candidate_midi,
+                           r->candidate_frames, PITCH_LIVE_CONFIRM_FRAMES,
+                           r->raw.confidence,
+                           20.0f * log10f(fmaxf(r->raw.rms, 1e-12f)), compute);
                     report_count = 0;
                     previous = r->tracking;
                     previous_midi = midi;

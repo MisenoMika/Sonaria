@@ -1,4 +1,4 @@
-"""Exercise the Connect button when the console is opened as a local file."""
+"""Exercise the theme selector and Connect button from a local file."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -16,6 +16,32 @@ def main(browser):
         # the native chooser so this check also works without a USB device.
         probe = """<script>
           window.addEventListener('load', async () => {
+            const theme = document.getElementById('theme');
+            const selectTheme = value => {
+              theme.value = value;
+              theme.dispatchEvent(new Event('change', {bubbles:true}));
+            };
+            const scope = document.querySelector('.scope');
+            if (!location.hash) {
+              if (theme.value !== 'classic') throw new Error('Expected the classic default');
+              const classic = getComputedStyle(scope).backgroundColor;
+              selectTheme('apple');
+              if (theme.selectedOptions[0].textContent !== '云白') throw new Error('Expected the renamed light theme');
+              if (getComputedStyle(scope).backgroundColor === classic) throw new Error('Scope did not change');
+              selectTheme('mocha');
+              if (getComputedStyle(scope).colorScheme !== 'dark' ||
+                  document.getElementById('signal').getContext('2d').strokeStyle !== '#94e2d5')
+                throw new Error('Mocha colors did not reach the monitor');
+              location.hash = 'history';
+              location.reload();
+              return;
+            }
+            if (theme.value !== 'mocha' || document.getElementById('history').hidden)
+              throw new Error('Saved theme was not restored on the history page');
+            selectTheme('classic');
+            if (document.documentElement.dataset.theme !== 'classic') throw new Error('Classic was not restored');
+            document.body.dataset.themeChecked = 'yes';
+            document.getElementById('work-tab').click();
             navigator.serial.requestPort = async () => {
               document.body.dataset.chooser = 'requested';
               throw new DOMException('Cancelled', 'NotFoundError');
@@ -31,6 +57,8 @@ def main(browser):
              "--virtual-time-budget=1500", "--dump-dom", entry.as_uri()],
             check=True, capture_output=True, text=True, timeout=20,
         )
+        if 'data-theme-checked="yes"' not in run.stdout:
+            raise AssertionError("Theme switching or persistence failed")
         if 'data-chooser="requested"' not in run.stdout:
             raise AssertionError("Clicking Connect from file:// did not request a serial port")
         if "已取消选择串口。" not in run.stdout:
