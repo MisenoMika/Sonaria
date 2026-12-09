@@ -16,71 +16,87 @@
 \gdef\HyperFirstAtBeginDocument#1{#1}
 \providecommand*\HyPL@Entry[1]{}
 \citation{yin}
-\HyPL@Entry{0<</S/D>>}
-\@writefile{toc}{\contentsline {section}{\numberline {1}引言}{1}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}系统与方法}{1}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}信号采集与处理}{1}{subsection.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces ESP32-S3 的逐帧音高识别与反馈流程。图中的“滑奏”对应整段扫音模式。\relax }}{2}{figure.caption.1}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:system}{{1}{2}{ESP32-S3 的逐帧音高识别与反馈流程。图中的“滑奏”对应整段扫音模式。\relax }{figure.caption.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 固件的运行模式与串口切换流程。\relax }}{2}{figure.caption.2}\protected@file@percent }
-\newlabel{fig:modes}{{2}{2}{固件的运行模式与串口切换流程。\relax }{figure.caption.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}基于差分函数的基频估计}{2}{subsection.2.2}\protected@file@percent }
-\citation{yin}
-\newlabel{eq:rms}{{1}{3}{基于差分函数的基频估计}{equation.2.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 一帧内的采样序号与差分比较窗。\relax }}{3}{figure.3}\protected@file@percent }
-\newlabel{fig:sample-window}{{3}{3}{一帧内的采样序号与差分比较窗。\relax }{figure.3}{}}
-\newlabel{eq:yin}{{2}{3}{基于差分函数的基频估计}{equation.2.2}{}}
-\newlabel{eq:frequency}{{3}{3}{基于差分函数的基频估计}{equation.2.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}低音候选的周期复核}{3}{subsection.2.3}\protected@file@percent }
-\newlabel{eq:bass}{{4}{3}{低音候选的周期复核}{equation.2.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}跨帧确认与演奏反馈}{4}{subsection.2.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 三种模式的采样与跟踪参数。首末候选间隔 $(K-1)H/F_s$ 从首个满足确认条件的候选帧起算。\relax }}{4}{table.caption.3}\protected@file@percent }
-\newlabel{tab:tracking}{{1}{4}{三种模式的采样与跟踪参数。首末候选间隔 $(K-1)H/F_s$ 从首个满足确认条件的候选帧起算。\relax }{table.caption.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}实验结果与讨论}{5}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}实验装置与评价指标}{5}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}A4 的基频估计与 C4 的同音重弹检测}{5}{subsection.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces A4 录音帧的波形与周期估计。分析帧从样本 13\,312 开始，共 1024 点。左图为帧内前 12 ms 的波形，双纵轴分别表示归一化振幅与 PCM24 计数。中图圆点标出原始差分函数的插值极小值，右图虚线为归一化差分门限。\relax }}{5}{figure.caption.4}\protected@file@percent }
-\newlabel{fig:a4}{{4}{5}{A4 录音帧的波形与周期估计。分析帧从样本 13\,312 开始，共 1024 点。左图为帧内前 12 ms 的波形，双纵轴分别表示归一化振幅与 PCM24 计数。中图圆点标出原始差分函数的插值极小值，右图虚线为归一化差分门限。\relax }{figure.caption.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces C4 同音重弹的包络、音高跟踪与演奏事件。上图为 3 s 录音以 4 ms 为单位计算的 RMS 包络，下图给出各帧的候选频率与确认频率。竖虚线标记跟谱模块记录演奏事件的时刻（采集起点后 0.832 s 与 1.376 s，相隔 544 ms）。\relax }}{6}{figure.caption.5}\protected@file@percent }
-\newlabel{fig:c4}{{5}{6}{C4 同音重弹的包络、音高跟踪与演奏事件。上图为 3 s 录音以 4 ms 为单位计算的 RMS 包络，下图给出各帧的候选频率与确认频率。竖虚线标记跟谱模块记录演奏事件的时刻（采集起点后 0.832 s 与 1.376 s，相隔 544 ms）。\relax }{figure.caption.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}稳态精度与快速换音}{6}{subsection.3.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 稳态正弦信号的音名识别结果与音分误差。绝对误差按每次播放的代表频率与十二平均律参考频率计算。\relax }}{6}{table.caption.6}\protected@file@percent }
-\newlabel{tab:steady}{{2}{6}{稳态正弦信号的音名识别结果与音分误差。绝对误差按每次播放的代表频率与十二平均律参考频率计算。\relax }{table.caption.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 不同音符时长下连续钢琴半音阶的命中数与确认延迟。主机（PC）对每组参数回放一轮，板端基线固件在每档时长下独立测试三轮。末列为三轮确认延迟中位数的中位数。\relax }}{6}{table.caption.8}\protected@file@percent }
-\newlabel{tab:fast}{{3}{6}{不同音符时长下连续钢琴半音阶的命中数与确认延迟。主机（PC）对每组参数回放一轮，板端基线固件在每档时长下独立测试三轮。末列为三轮确认延迟中位数的中位数。\relax }{table.caption.8}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces 56 个标准音的数字回放混淆矩阵。行表示参考音名，列表示识别音名，颜色表示每个参考音 10 次试验的分类比例；对角线为各音的识别正确率。横轴末两列分别表示域外音名和未确认。\relax }}{7}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:note-confusion}{{6}{7}{56 个标准音的数字回放混淆矩阵。行表示参考音名，列表示识别音名，颜色表示每个参考音 10 次试验的分类比例；对角线为各音的识别正确率。横轴末两列分别表示域外音名和未确认。\relax }{figure.caption.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}跟谱纠错与扫音评分}{7}{subsection.3.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 《小星星》42 个谱位的声学跟谱结果。各单元格依次给出已完成谱位数和累计错音事件数。\relax }}{7}{table.caption.9}\protected@file@percent }
-\newlabel{tab:practice}{{4}{7}{《小星星》42 个谱位的声学跟谱结果。各单元格依次给出已完成谱位数和累计错音事件数。\relax }{table.caption.9}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 第一轮第三谱位纠错实验的前五个演奏事件。时间相对于板端采集起点。\relax }}{7}{table.caption.10}\protected@file@percent }
-\newlabel{tab:correction}{{5}{7}{第一轮第三谱位纠错实验的前五个演奏事件。时间相对于板端采集起点。\relax }{table.caption.10}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 基线固件的钢琴扫音结果（每音 150 ms）。各格依次列出记录音数和记录序列相对 22 音参考序列的编辑距离 $e$，得分按 $100(22-e)/22$ 换算。省略或替换 F3 时，输入与参考序列的编辑距离均为 1。\relax }}{8}{table.caption.11}\protected@file@percent }
-\newlabel{tab:sweep}{{6}{8}{基线固件的钢琴扫音结果（每音 150 ms）。各格依次列出记录音数和记录序列相对 22 音参考序列的编辑距离 $e$，得分按 $100(22-e)/22$ 换算。省略或替换 F3 时，输入与参考序列的编辑距离均为 1。\relax }{table.caption.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}低频带周期复核对低音确认的影响}{8}{subsection.3.5}\protected@file@percent }
-\newlabel{sec:bass}{{3.5}{8}{低频带周期复核对低音确认的影响}{subsection.3.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 钢琴下行音阶的音符确认时刻与 F3 的周期复核结果。两版算法处理同一段 INMP441 录音，采样率为 16 kHz，每音 150 ms。（a）圆点标记各音符的首次确认时刻，阴影为复核窗（640--672 ms）。（b）水平点线表示新音确认门限 0.90。（c）实线与虚线分别表示复核窗内的信号和延迟 91 个采样点的信号，两者均经 8 点分组平均并去均值。在结束于 656 ms 和 672 ms 的两帧中，两版候选频率相同（175.52 Hz 与 175.95 Hz，均对应 F3），基线版宽带得分 0.850 与 0.876（其后两帧约 0.898），复核版低频带周期得分 0.906 与 0.956。\relax }}{8}{figure.caption.12}\protected@file@percent }
-\newlabel{fig:bass}{{7}{8}{钢琴下行音阶的音符确认时刻与 F3 的周期复核结果。两版算法处理同一段 INMP441 录音，采样率为 16 kHz，每音 150 ms。（a）圆点标记各音符的首次确认时刻，阴影为复核窗（640--672 ms）。（b）水平点线表示新音确认门限 0.90。（c）实线与虚线分别表示复核窗内的信号和延迟 91 个采样点的信号，两者均经 8 点分组平均并去均值。在结束于 656 ms 和 672 ms 的两帧中，两版候选频率相同（175.52 Hz 与 175.95 Hz，均对应 F3），基线版宽带得分 0.850 与 0.876（其后两帧约 0.898），复核版低频带周期得分 0.906 与 0.956。\relax }{figure.caption.12}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 基线版与复核版的独立声学测试结果。两版使用相同的输入音频与声卡音量。无目标音播放时，按各轮中间 4 s 内的确认帧数统计误触发。\relax }}{9}{table.caption.13}\protected@file@percent }
-\newlabel{tab:paired}{{7}{9}{基线版与复核版的独立声学测试结果。两版使用相同的输入音频与声卡音量。无目标音播放时，按各轮中间 4 s 内的确认帧数统计误触发。\relax }{table.caption.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}处理耗时与不同声学条件下的识别结果}{9}{subsection.3.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 两版固件的单帧处理耗时，单帧处理以分析帧就绪后的处理调用为计时区间。调音与显示任务的行取自基线固件的较早测试。\relax }}{9}{table.caption.14}\protected@file@percent }
-\newlabel{tab:perf}{{8}{9}{两版固件的单帧处理耗时，单帧处理以分析帧就绪后的处理调用为计时区间。调音与显示任务的行取自基线固件的较早测试。\relax }{table.caption.14}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces 基线固件在不同输入条件下的命中情况（F 组，每音 100 ms，三轮合计）。加噪输入在发声区间内的信噪比为 14.43 dB，按数字信号与注入噪声的能量之比计算；麦克风处的声压与信噪比未经标定。\relax }}{9}{table.caption.15}\protected@file@percent }
-\newlabel{tab:cond}{{9}{9}{基线固件在不同输入条件下的命中情况（F 组，每音 100 ms，三轮合计）。加噪输入在发声区间内的信噪比为 14.43 dB，按数字信号与注入噪声的能量之比计算；麦克风处的声压与信噪比未经标定。\relax }{table.caption.15}{}}
 \citation{mic}
 \citation{screen}
-\@writefile{toc}{\contentsline {section}{\numberline {4}结论}{10}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {附录A}接线与实现索引}{10}{appendix.A}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces ESP32-S3 与 INMP441 麦克风、SSD1351 显示模块的引脚连接。麦克风接 3.3 V 电源并使用左时隙。带稳压电路的 Waveshare OLED 模块接 5 V 电源，采用四线 SPI。两个模块与开发板共地。\relax }}{10}{figure.caption.16}\protected@file@percent }
-\newlabel{fig:wiring}{{8}{10}{ESP32-S3 与 INMP441 麦克风、SSD1351 显示模块的引脚连接。麦克风接 3.3 V 电源并使用左时隙。带稳压电路的 Waveshare OLED 模块接 5 V 电源，采用四线 SPI。两个模块与开发板共地。\relax }{figure.caption.16}{}}
-\citation{piano}
+\HyPL@Entry{0<</S/D>>}
+\@writefile{toc}{\contentsline {section}{\numberline {1}引言}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}方法}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}系统组成与硬件连接}{1}{subsection.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 整机接线与装配实物。上图标出各引脚的连接，INMP441 接 3.3 V，带稳压电路的 Waveshare SSD1351 显示模块接 5 V，三个模块共地。\relax }}{2}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:wiring}{{1}{2}{整机接线与装配实物。上图标出各引脚的连接，INMP441 接 3.3 V，带稳压电路的 Waveshare SSD1351 显示模块接 5 V，三个模块共地。\relax }{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}固件架构}{2}{subsection.2.2}\protected@file@percent }
+\newlabel{sec:firmware}{{2.2}{2}{固件架构}{subsection.2.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 三模式固件架构。采集层、公共数据处理链、三条模式支路与显示输出沿数据流排列。\relax }}{3}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:firmware}{{2}{3}{三模式固件架构。采集层、公共数据处理链、三条模式支路与显示输出沿数据流排列。\relax }{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}音高检测与跟踪流程}{3}{subsection.2.3}\protected@file@percent }
+\citation{yin}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 音高支路每次更新的处理顺序。找到谷底后，判断是否满足低音复核条件：满足时先做低音复核，否则直接进入插值；静音、音高不确定和有效候选音高均进入跟踪器，使旧读数能按时保持或清除。\relax }}{4}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:system}{{3}{4}{音高支路每次更新的处理顺序。找到谷底后，判断是否满足低音复核条件：满足时先做低音复核，否则直接进入插值；静音、音高不确定和有效候选音高均进入跟踪器，使旧读数能按时保持或清除。\relax }{figure.caption.3}{}}
+\newlabel{eq:rms}{{1}{4}{音高检测与跟踪流程}{equation.2.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 板端 A4 录音中，延迟 18 点和 36 点时前 73 对样本的波形对照。\relax }}{5}{figure.4}\protected@file@percent }
+\newlabel{fig:a4-lag}{{4}{5}{板端 A4 录音中，延迟 18 点和 36 点时前 73 对样本的波形对照。\relax }{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 1024 点分析帧中的比较窗位置。\relax }}{5}{figure.5}\protected@file@percent }
+\newlabel{fig:sample-window}{{5}{5}{1024 点分析帧中的比较窗位置。\relax }{figure.5}{}}
+\newlabel{eq:yin}{{2}{5}{音高检测与跟踪流程}{equation.2.2}{}}
+\newlabel{eq:bass}{{3}{5}{音高检测与跟踪流程}{equation.2.3}{}}
+\newlabel{eq:frequency}{{4}{6}{音高检测与跟踪流程}{equation.2.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces 跟踪器的状态转移。PENDING 时尚无读数，HOLD 时仍输出旧音。\relax }}{6}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:tracker-states}{{6}{6}{跟踪器的状态转移。PENDING 时尚无读数，HOLD 时仍输出旧音。\relax }{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}演奏事件判定与反馈}{7}{subsection.2.4}\protected@file@percent }
+\newlabel{sec:feedback}{{2.4}{7}{演奏事件判定与反馈}{subsection.2.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}实验结果与讨论}{7}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}测试方法}{7}{subsection.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 板端测试数据与统计单位\relax }}{8}{table.caption.5}\protected@file@percent }
+\newlabel{tab:groups}{{1}{8}{板端测试数据与统计单位\relax }{table.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}单次输入的处理链路}{8}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:spine}{{3.2}{8}{单次输入的处理链路}{subsection.3.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces A2 一次 C4 重弹在前六步流程中的形态\relax }}{9}{table.caption.6}\protected@file@percent }
+\newlabel{tab:spine}{{2}{9}{A2 一次 C4 重弹在前六步流程中的形态\relax }{table.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 一次 C4 重弹的完整链路。（a）C4 的 3 s 波形，阴影为已确认分析帧 $[12288,13312)$；（b）每 4 ms 的短时 RMS、静音门限与两次音符起始；（c）按交付版两帧确认策略回放原始录音的局部逐帧结果，两次 C4 确认时刻为 0.736 s 与 1.296 s。\relax }}{9}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:spine}{{7}{9}{一次 C4 重弹的完整链路。（a）C4 的 3 s 波形，阴影为已确认分析帧 $[12288,13312)$；（b）每 4 ms 的短时 RMS、静音门限与两次音符起始；（c）按交付版两帧确认策略回放原始录音的局部逐帧结果，两次 C4 确认时刻为 0.736 s 与 1.296 s。\relax }{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces A2 已确认分析帧的周期估计。（a）1024 点分析帧与两段比较窗，第二段平移 $\tau =61$ 点；（b）原始差分函数；（c）归一化差分与 0.15 门限；（d）61 点谷底附近的抛物线插值。\relax }}{10}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:frame}{{8}{10}{A2 已确认分析帧的周期估计。（a）1024 点分析帧与两段比较窗，第二段平移 $\tau =61$ 点；（b）原始差分函数；（c）归一化差分与 0.15 门限；（d）61 点谷底附近的抛物线插值。\relax }{figure.caption.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 板端录音 A2 按交付版两帧确认策略回放时的 C4 触发与跟踪状态（帧移 16 ms）\relax }}{10}{table.caption.9}\protected@file@percent }
+\newlabel{tab:reattack}{{3}{10}{板端录音 A2 按交付版两帧确认策略回放时的 C4 触发与跟踪状态（帧移 16 ms）\relax }{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}低音复核}{11}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:lowbranch}{{3.3}{11}{低音复核}{subsection.3.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces F3 的复核前后波形与逐帧周期得分。（a）复核窗内的原始波形与延迟 91 点的波形；（b）每 8 个采样点分组后的同一对波形；（c）同一候选周期在低音复核前后的得分，点线为新音确认门限 0.90。\relax }}{11}{figure.9}\protected@file@percent }
+\newlabel{fig:bass}{{9}{11}{F3 的复核前后波形与逐帧周期得分。（a）复核窗内的原始波形与延迟 91 点的波形；（b）每 8 个采样点分组后的同一对波形；（c）同一候选周期在低音复核前后的得分，点线为新音确认门限 0.90。\relax }{figure.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}优化前后的指标对照}{11}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:gain}{{3.4}{11}{优化前后的指标对照}{subsection.3.4}{}}
+\newlabel{sec:bass}{{3.4}{11}{优化前后的指标对照}{subsection.3.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 低音复核对低音命中和整段扫音的影响\relax }}{11}{table.caption.10}\protected@file@percent }
+\newlabel{tab:paired}{{4}{11}{低音复核对低音命中和整段扫音的影响\relax }{table.caption.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 优化前后的关键指标对照\relax }}{12}{table.caption.11}\protected@file@percent }
+\newlabel{tab:gains}{{5}{12}{优化前后的关键指标对照\relax }{table.caption.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}音名分类与频率误差}{12}{subsection.3.5}\protected@file@percent }
+\newlabel{eq:result-acc}{{5}{12}{音名分类与频率误差}{equation.3.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 全音域单音分类汇总\relax }}{12}{table.caption.12}\protected@file@percent }
+\newlabel{tab:confusion-summary}{{6}{12}{全音域单音分类汇总\relax }{table.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces H 组板端声学混淆矩阵。每行对应一个参考音，颜色表示该音被分到各列的比例，对角线给出逐音正确率。最右两列分别统计输出音名落在 E2--B6 以外和未确认的次数占比。\relax }}{12}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:note-confusion}{{10}{12}{H 组板端声学混淆矩阵。每行对应一个参考音，颜色表示该音被分到各列的比例，对角线给出逐音正确率。最右两列分别统计输出音名落在 E2--B6 以外和未确认的次数占比。\relax }{figure.caption.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}快速换音与确认延迟}{12}{subsection.3.6}\protected@file@percent }
+\newlabel{eq:result-latency}{{6}{12}{快速换音与确认延迟}{equation.3.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 不同音符时长下连续钢琴半音阶的板端命中数与确认延迟（每档 10 轮）\relax }}{13}{table.caption.14}\protected@file@percent }
+\newlabel{tab:fast}{{7}{13}{不同音符时长下连续钢琴半音阶的板端命中数与确认延迟（每档 10 轮）\relax }{table.caption.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7}跟谱与扫音}{13}{subsection.3.7}\protected@file@percent }
+\newlabel{sec:sweep}{{3.7}{13}{跟谱与扫音}{subsection.3.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 《小星星》42 个谱位的声学跟谱结果（每种输入 10 轮）\relax }}{13}{table.caption.15}\protected@file@percent }
+\newlabel{tab:practice}{{8}{13}{《小星星》42 个谱位的声学跟谱结果（每种输入 10 轮）\relax }{table.caption.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces E 组钢琴与 G 组正弦扫音结果（10 轮合计）\relax }}{13}{table.caption.16}\protected@file@percent }
+\newlabel{tab:sweep}{{9}{13}{E 组钢琴与 G 组正弦扫音结果（10 轮合计）\relax }{table.caption.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 不同输入条件下的音符命中情况（F 组，每音 100 ms，10 轮）\relax }}{13}{table.caption.17}\protected@file@percent }
+\newlabel{tab:cond}{{10}{13}{不同输入条件下的音符命中情况（F 组，每音 100 ms，10 轮）\relax }{table.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8}异常与失败分析}{14}{subsection.3.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}结论}{14}{section.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces 器件与经费\relax }}{15}{table.11}\protected@file@percent }
+\newlabel{tab:expenses}{{11}{15}{器件与经费\relax }{table.11}{}}
 \bibcite{yin}{1}
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 三模式固件的主要源文件与函数。\relax }}{11}{table.caption.17}\protected@file@percent }
-\newlabel{tab:code}{{10}{11}{三模式固件的主要源文件与函数。\relax }{table.caption.17}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {附录B}复现实验与数据来源}{11}{appendix.B}\protected@file@percent }
 \bibcite{mic}{2}
 \bibcite{screen}{3}
 \bibcite{piano}{4}
-\gdef \@abspage@last{12}
+\@writefile{toc}{\contentsline {section}{\numberline {附录}固件实现索引}{16}{appendix.A}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces 三模式固件的主要源文件、函数与参数\relax }}{16}{table.caption.18}\protected@file@percent }
+\newlabel{tab:code}{{12}{16}{三模式固件的主要源文件、函数与参数\relax }{table.caption.18}{}}
+\gdef \@abspage@last{16}

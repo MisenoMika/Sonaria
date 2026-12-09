@@ -243,7 +243,8 @@ def plot_low_detail():
 def plot_spine():
     capture = data("a2-pcm-capture.csv")
     env = data("a2-envelope.csv")
-    events = data("a2-events.csv")
+    events = data("a2-current-events.csv")
+    events = events[events["midi"] == 60]
     fig = plt.figure(figsize=(9.6, 4.8), layout="constrained")
     grid = fig.add_gridspec(3, 1, height_ratios=(1.0, .9, 1.05), hspace=.12)
 
