@@ -2,7 +2,7 @@
 
 \subsection{测试方法}
 测试分 PC 仿真和板端声学采集。PC 仿真用已知参考检查算法本身，板端采集检查麦克风、扬声器和开发板组成的完整链路。%
-表~\ref{tab:groups} 汇总了我们制作的 9 个测试项目；其中 C 至 F 组的每个档位、版本、场景或条件各重复 10 轮，四组合计 140 轮。
+表~\ref{tab:groups} 汇总了我们制作的 9 个测试项目；其中 C 至 F 组的每个测试条件各重复 10 轮，四组合计 140 轮。
 
 \lead{实验平台} 两类测试共用 \code{experiments/} 下的自动化平台。%
 \code{fixtures.py} 用固定随机种子生成 16 kHz、单声道 PCM16 的 WAV，并为每个音记录 MIDI 音号、理论频率和起止样本，整段标注另记重复轮数与预期错音数，形成与音频同名的 JSON 文件。%
@@ -15,7 +15,7 @@ A 至 H 组的音色、时长、噪声、静音间隔和音序都由这一份配
 
 \lead{记录与追溯} 每次运行在 \code{experiments/results/} 下新建“时间-后端”批次目录。%
 每一轮保留输入标注副本、WAV 的 SHA-256、完整串口日志、逐帧 CSV、命中与错音记录和 \code{metrics.json}；%
-批次根目录另有 \code{metrics.csv}、\code{metadata.json}，以及源码文件哈希、Git 提交号和工作区差异。%
+各轮结果汇总在 \code{metrics.csv} 中，实验配置见 \code{metadata.json}。%
 失败、命令超时和无法可靠确定时间偏移的轮次按原样保留，不用 PC 结果替代。%
 \code{summarize.py} 汇总各轮指标，H 组的音名混淆矩阵由 \code{classification.py} 生成，%
 \code{reanalyze.py} 可在不重新采集的情况下，从原始 WAV 和串口日志重新估计播放与采集之间的时间偏移，再按修正后的音符区间重算命中与分类。%
@@ -48,19 +48,20 @@ B 至 H 组的逐帧结果按样本号换算时间后统计；波形图只画 A 
 A & 440 Hz 正弦；钢琴 C4 两次 & 基频、同音重弹 & 1 帧；3 s\\
 B & C3、C4、A4、C5、C6 正弦 & 音名、音分 & 每音 10 次，共 50\\
 C & 49 音 C4--C6--C4 钢琴 & 4 档音符时长下的命中与延迟 & 每档 10 轮，共 1960 音\\
-D & 《小星星》：正常演奏、延长首音重弹、插入错音后纠正 & 完成谱位、错音事件 & 每版 10 轮，共 30 轮\\
+D & 《小星星》：正常演奏、延长首音重弹、插入错音后纠正 & 完成谱位、错音事件 & 每种输入 10 轮，共 30 轮\\
 E & 22 音上下行白键：完整上行与下行、省略 F3、F3 替换为升 F3 & 记录序列、编辑距离与扫音得分 & 每场景 10 轮，共 40 轮\\
 F & 49 音钢琴：加噪、叠加余音、\newline 幅度 5\% & 命中 & 每条件 10 轮，共 30 轮\\
 G & 22 音正弦扫音 & 记录序列 & 6 轮\\
 H & E2--B6 共 56 音，正弦与钢琴 & 逐音分类 & 每种 20 轮，共 2240\\
-低音对照 & 低音钢琴录音；5 个低音 $\times$ 2 方向 & 加入低音复核前、后两版的低音命中 & 3 轮，共 30 次\\\bottomrule
+低音对照 & 低音钢琴录音；5 个低音 $\times$ 2 方向 & 有无低音复核时的低音命中数 & 3 轮，共 30 次\\\bottomrule
 \end{tabularx}
 \end{table}
 
 以下先在第~\ref{sec:spine} 节沿一次输入走完整条链路，再在第~\ref{sec:lowbranch} 节说明低音分支，最后给出全音域分类、确认延迟和整段任务的统计结果。
 
 \subsection{单次输入的处理链路}\label{sec:spine}
-以一段两次按下钢琴C4键的录音为例，表~\ref{tab:spine} 依次给出这段录音在方法第 2.3 节前五步流程中涉及到的信号或数值变化。
+以一段两次按下钢琴C4键的录音为例，本节我们将跟踪这段录音的处理与变化，表~\ref{tab:spine} 依次给出这段录音在方法第 2.3 节前五步流程中涉及到的信号或数值变化。
+
 
 \begin{table}[!htb]
 \centering\small
@@ -107,79 +108,76 @@ H & E2--B6 共 56 音，正弦与钢琴 & 逐音分类 & 每种 20 轮，共 224
 这个频率对应 MIDI 60（C4），相对十二平均律的 C4 约高 12.1 音分；周期得分 $q=0.986$。板端串口在 13312 处记录的候选频率为 263.460327 Hz，%
 与离线按同一帧复算的结果一致。单个分析帧的输出到这里只有频率和周期得分，音名与确认状态由下一步的跟踪器给出。
 
-\lead{\songti ④~跨帧确认} 单个分析帧给出的候选不能直接显示。跟踪器按图~\ref{fig:tracker-states} 在四个状态之间转移；本例跟谱模式默认取 $K=4$，故表中的 PENDING $k/4$ 表示已累计 $k$ 帧。候选频率是单帧检测器的原始估计，跟踪输出是确认后的频率：PENDING 期间为空，HOLD 期间沿用上一音名。表~\ref{tab:reattack} 中，13312 确认 C4，19456 清除，22016 再次确认 C4。
+\lead{\songti ④~跨帧确认} 单个分析帧给出的候选不能直接显示。我们采用连续两帧确认的策略，跟踪器在第一次 C4 确认后进入 HOLD 状态，沿用旧音直到下一次候选频率连续两帧达标%
+（图~\ref{fig:tracker-states}）。如表~\ref{tab:reattack}   所示跟踪器在两次 C4 之间短暂保持旧音，随后清除读数，待第二次 C4 连续两帧达标后再次确认。
 
 \begin{center}
 \begin{tikzpicture}[
-    state/.style={draw, rounded corners=2pt, minimum width=2.2cm, minimum height=1.0cm, align=center, font=\small},
-    ->, >=stealth, thick,
-    every node/.style={font=\small}
-]
-\node[state] (idle) at (0,0) {IDLE\\未确认};
-\node[state] (pending) at (5.2,0) {PENDING\\累计 $k/K$ 帧};
-\node[state] (confirmed) at (5.2,-2.0) {CONFIRMED\\输出音高\\产生事件};
-\node[state] (hold) at (0,-2.0) {HOLD\\保持上一音\\超时清除};
-
-\draw (idle) -- node[above]{新候选} (pending);
-\draw (pending) -- node[right]{满 $K$ 帧} (confirmed);
-\draw[<->] (confirmed) -- node[above]{失去周期} node[below]{音高恢复} (hold);
-\draw (hold) -- node[right]{超时} (idle);
+    state/.style={draw, rounded corners=2pt, minimum width=3.15cm,
+                  minimum height=0.88cm, align=center, font=\small},
+    edge/.style={-{Stealth}, semithick}, every node/.style={font=\footnotesize}]
+\node[state] (idle) at (0,0) {IDLE\\无输出};
+\node[state] (pending) at (7.4,0) {PENDING\\候选累计 1/2 帧};
+\node[state] (hold) at (0,-3.1) {HOLD\\沿用旧音};
+\node[state] (confirmed) at (7.4,-3.1) {CONFIRMED\\输出确认音};
+\draw[edge] ([yshift=2mm]idle.east) -- node[above]{首个合格候选} ([yshift=2mm]pending.west);
+\draw[edge] ([yshift=-2mm]pending.west) -- node[below]{候选中断} ([yshift=-2mm]idle.east);
+\draw[edge] (pending) -- node[right,align=left]{同一候选\\连续 2 帧} (confirmed);
+\draw[edge] ([yshift=2mm]confirmed.west) -- node[above]{旧音失去支持} ([yshift=2mm]hold.east);
+\draw[edge] ([yshift=-2mm]hold.east) -- node[below]{旧音恢复或新音满 2 帧} ([yshift=-2mm]confirmed.west);
+\draw[edge] (hold) -- node[left,align=right]{保持到期\\无候选} (idle);
+\draw[edge] (hold.north east) -- node[sloped,above]{保持到期，候选 1/2} (pending.south west);
 \end{tikzpicture}
-\captionof{figure}{跟踪器的状态与主要转移。}\label{fig:tracker-states}
+\captionof{figure}{跟踪器的状态转移。PENDING 时尚无读数，HOLD 时仍输出旧音。}\label{fig:tracker-states}
 \end{center}
 
 \begin{table}[!htb]
 \centering
 \linespread{1}\small
 \renewcommand{\arraystretch}{1}
-\caption{A2 一段两次 C4 的板端逐帧记录}\label{tab:reattack}
+\caption{板载录音 A2 实测中两次 C4 触发与跟踪状态变化（帧移 16 ms）}\label{tab:reattack}
 \begin{tabular}{@{}rrrrll@{}}
 \toprule
-时间（s） & 帧末样本 & 候选频率（Hz） & 跟踪输出（Hz） & 跟踪状态 & 事件\\\midrule
-0.672 & 10\,752 & 264.46 & -- & IDLE & 出现候选频率\\
-0.736 & 11\,776 & 263.14 & -- & PENDING 1/4 & --\\
-0.768 & 12\,288 & 263.44 & -- & PENDING 2/4 & --\\
-0.800 & 12\,800 & 263.51 & -- & PENDING 3/4 & --\\
-0.832 & 13\,312 & 263.46 & 263.46 & CONFIRMED & 事件 1：C4\\
-1.088 & 17\,408 & -- & 262.98 & HOLD & 保持读数\\
-1.184 & 18\,944 & -- & 262.98 & HOLD & 保持读数\\
-1.216 & 19\,456 & -- & -- & IDLE & 清除读数\\
-1.280 & 20\,480 & 264.33 & -- & PENDING 1/4 & --\\
-1.344 & 21\,504 & 263.75 & -- & PENDING 3/4 & --\\
-1.376 & 22\,016 & 263.65 & 263.75 & CONFIRMED & 事件 2：C4 重弹\\\bottomrule
+时间（s） & 帧末样本 & 候选频率（Hz） & 跟踪输出（Hz） & 跟踪状态 & 击键事件\\\midrule
+0.672 & 10\,752 & 264.46 & -- & IDLE & --\\
+0.720 & 11\,520 & 263.26 & -- & PENDING 1/2 & --\\
+0.736 & 11\,776 & 263.14 & 263.14 & CONFIRMED & C4\\
+1.088 & 17\,408 & -- & 263.28 & HOLD & --\\
+1.120 & 17\,920 & -- & 263.28 & HOLD & --\\
+1.136 & 18\,176 & -- & -- & IDLE & --\\
+1.280 & 20\,480 & 264.33 & -- & PENDING 1/2 & --\\
+1.296 & 20\,736 & 263.95 & 263.95 & CONFIRMED & C4 重弹\\\bottomrule
 \end{tabular}
 \end{table}
 
 \lead{\songti ⑤~音符起始与同音重弹} 音高确认只说明当前帧像 C4，不能说明演奏者又击了一次键。跟踪器之外，固件对不重叠的 64 点样本块计算 4 ms RMS，%
-并从这条响度曲线中找音符起始和回落。图~\ref{fig:spine}(b) 中，第一次音符起始在 0.604 s，第二次在 1.164 s；%
-对应的事件分别在 0.832 s 和 1.376 s 产生，音符起始到事件的间隔为 228 ms 和 212 ms，都落在 64--500 ms 的配对窗口内。%
-第二次击键的候选频率与第一次只差约 0.3 Hz，单靠频率无法区分；同音重弹由“新的响度上升 + 音高仍为 C4”共同确定。
+并从这条响度曲线中找音符起始和回落。两次音符起始分别在 0.604 s 和 1.164 s（图~\ref{fig:spine}(b)）。图~\ref{fig:spine}(c) 为四帧确认的板端记录。对同一录音采用两帧确认时（表~\ref{tab:reattack}），两次 C4 事件分别出现在 0.736 s 和 1.296 s，均距对应起音 132 ms。第二次击键由新的响度上升和已确认的 C4 共同判定。录音尾段另有两帧支持 F\#2，在 2.736 s 产生一次额外错音事件。
 
 \subsection{低音复核}\label{sec:lowbranch}
 \noindent\begin{minipage}{\linewidth}
 \centering
 \includegraphics[width=.88\linewidth]{figures/low-note-detail.pdf}
 \captionof{figure}{F3 的复核前后波形与逐帧周期得分。（a）复核窗内的原始波形与延迟 91 点的波形；（b）每 8 个采样点分组后的同一对波形；%
-（c）低音复核前版本与低音复核后版本对同一候选周期的得分，点线为新音确认门限 0.90。}
+（c）同一候选周期在低音复核前后的得分，点线为新音确认门限 0.90。}
 \label{fig:bass}
 \end{minipage}\par\smallskip
 图~\ref{fig:system} 中的判断框给出了低音复核的条件链路。低音区周期更长时，原始波形中快速变化的高频分量使两段波形在正确周期处也对不齐，导致无法输出正确的音高；%
 每 8 个采样点分组削弱这些分量后，同一延迟的峰谷重合，周期得分升到门限以上。为说明这个分支，下面换用固定录音中的 F3，只比较同一候选周期在复核前后的得分，不重新展开整条链路。%
 变化来自高频分量被抑制，周期估计本身没有改变。%
-低音复核前版本因此漏掉 F3，低音复核后版本在随后一帧确认（图~\ref{fig:bass}）。
+仅用宽带得分时漏检了 F3。加入低音复核后，连续两帧得分均达到门限，跟踪器在第二帧确认 F3（图~\ref{fig:bass}）。
 
 \subsection{优化前后的指标对照}\label{sec:gain}\label{sec:bass}
-图~\ref{fig:bass} 展示了 F3 的复核结果。本节比较两版固件在固定录音与独立声学复测中的低音命中情况。%
-加入低音复核前后的两个版本处理同一段录音：候选频率逐帧一致，只有候选周期的得分改变。固定录音中，低音确认由半数左右提高到全部；独立声学复测的低音总命中由约三成提高到七成以上，%
+图~\ref{fig:bass} 展示了 F3 的复核结果。固定录音回放和独立声学复测分别比较了有无低音复核时的命中数。%
+在同一段录音中，低音复核提高了 F3 候选周期的得分，候选频率逐帧一致。固定录音中，低音确认由半数左右提高到全部；独立声学复测的低音总命中由约三成提高到七成以上，%
 完整匹配也从零增加到少数轮次（表~\ref{tab:paired}）。提升集中在 C3--G3 的低音谱位，与低音复核的触发范围一致。%
-低音复核后版本在 80 ms 与加噪音阶上命中略低，但两版处理同一段前 19 音录音时逐帧一致（快速 19/19、加噪 18/19），说明差异主要来自播放与采集条件。
+独立声学复测中，启用低音复核时，80 ms 音阶和加噪音阶的命中数均较低。对同一录音的前 19 个音分别启用和关闭复核，逐帧结果一致（快速 19/19、加噪 18/19），说明差异主要来自播放与采集条件。
 
 \begin{table}[!htb]
 \centering
 \small
-\caption{低音复核前版本与低音复核后版本的低音及整段扫音结果}\label{tab:paired}
+\caption{低音复核对低音命中和整段扫音的影响}\label{tab:paired}
 \begin{tabular}{lrr}\toprule
-指标（统计单位） & 低音复核前版本 & 低音复核后版本\\\midrule
+指标（统计单位） & 未启用低音复核 & 启用低音复核\\\midrule
 固定录音下行确认（音） & 3/6 & 6/6\\
 固定录音上行确认（音） & 5/8 & 8/8\\
 独立声学下行低音命中（谱位） & 5/15 & 9/15\\
@@ -194,7 +192,7 @@ H & E2--B6 共 56 音，正弦与钢琴 & 逐音分类 & 每种 20 轮，共 224
 
 连续两帧确认的效果更直接地出现在 PC 仿真中：80 ms 档由三帧的不足三分之一提高到全部，100 ms 以上保持全中；%
 代价是最少支持帧减少一帧，短时噪声更容易被接受，所以噪声下 80 ms 仍有漏检。表~\ref{tab:gains} 汇总两类优化的增益；%
-低音复核后版本的单帧处理耗时与低音复核前版本几乎相同，没有改变实时性。
+启用和关闭低音复核时，测得的单帧处理耗时接近。
 
 \begin{table}[!htb]
 \centering
@@ -314,7 +312,7 @@ F 组在加噪、余音重叠和低幅度三种条件下测试（表~\ref{tab:co
 \begin{table}[!htb]
 \centering
 \small
-\caption{当前版本在不同输入条件下的命中情况（F 组，每音 100 ms，10 轮）}\label{tab:cond}
+\caption{不同输入条件下的音符命中情况（F 组，每音 100 ms，10 轮）}\label{tab:cond}
 \begin{tabular}{lrrr}\toprule
 输入条件 & 命中／有效总数 & 命中率 & 有效轮数\\\midrule
 加入均匀噪声（PCM 峰幅 2000） & 450/490 & 91.8\% & 10/10\\
@@ -344,5 +342,5 @@ G 组的剩余风险是最低音区的稳定性，而不是高音或常规中音
 低音区则相反，正弦音的未确认集中在 E2--D\#3，主要受房间低频噪声和瞬态限制。%
 两类错误方向不同：高音是已经确认但音名错一个八度，低音是难以确认。
 
-\lead{跟谱与批次差异} D 组三十轮都完成全曲，没有提前结束或出现级联失配；同音重弹漏检的旧问题没有复现，谱位推进保持稳定。%
+\lead{跟谱误差} D 组三十轮都完成全曲，没有提前结束或出现级联失配；各轮均未观察到同音重弹漏检。%
 残余错误主要是低音和八度方向的误判，集中在重复出现的低音段和错音后的 G4 段，而不是事件检测或谱位推进失败。%

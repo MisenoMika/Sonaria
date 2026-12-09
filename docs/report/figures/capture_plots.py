@@ -226,8 +226,8 @@ def plot_low_detail():
         ax.grid(axis="y", alpha=.18)
 
     ax = fig.add_subplot(grid[1, :])
-    for revision, label, color, marker in (("cfb5844", "基线版", RUST, "s"),
-                                            ("c7f5248", "复核版", BLUE, "o")):
+    for revision, label, color, marker in (("cfb5844", "未启用低音复核", RUST, "s"),
+                                            ("c7f5248", "启用低音复核", BLUE, "o")):
         candidates = down[(down["revision"] == revision) & (down["raw_midi"] == 53)]
         ax.plot(candidates["end_ms"], candidates["score"], marker=marker, lw=1.8,
                 color=color, label=label)

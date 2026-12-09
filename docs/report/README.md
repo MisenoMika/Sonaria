@@ -14,7 +14,7 @@ xelatex -interaction=nonstopmode -halt-on-error report.tex
 pdftotext -layout report.pdf -
 ```
 
-组号、成员、日期与报告版本号在 `report.tex` 中设置。正文依次位于 `sections/` 下的 `front.tex`、`introduction.tex`、`method.tex`、`results.tex`、`conclusion.tex` 和 `appendix.tex`。图 3 的逐帧处理流程可在 `figures/sonaria-flowchart.svg` 中编辑。编辑后，在本目录运行以下命令更新报告引用的矢量 PDF。
+组号、成员和日期在 `report.tex` 中设置。正文依次位于 `sections/` 下的 `front.tex`、`introduction.tex`、`method.tex`、`results.tex`、`conclusion.tex` 和 `appendix.tex`。图 3 的逐帧处理流程可在 `figures/sonaria-flowchart.svg` 中编辑。编辑后，在本目录运行以下命令更新报告引用的矢量 PDF。
 
 ```sh
 rsvg-convert --format=pdf --output=figures/sonaria-flowchart.pdf figures/sonaria-flowchart.svg
@@ -49,7 +49,8 @@ unzip docs/report/data/measurement-records.zip 'experiments/fixtures/*'
 | --- | --- | --- |
 | 图 1 至图 3、图 5 的帧内索引示意、表 1 与附录表 13 | 正式单音固件 `main/practice_main.c` 和 `components/` 下采样、检测、跟踪、演奏、显示模块；项目 INMP441 与 OLED 接线记录 | `figures/sonaria-flowchart.svg`、`figures/three-mode-architecture.pdf`、`sample-window.png`、`wiring.tex` 及方法、附录章节 |
 | 图 4 的 A4 波形平移对照 | `20261130-204225-board/A1_yin-01/`，440 Hz 正弦，采集镜像 SHA-256 前缀 `27a9a1f8c6a4` | 原始 `pcm.csv`、`yin.csv`、`yin_frame.csv`；`data/a1-pcm-frame.csv`、`a1-yin.csv` 和 `figures/capture_plots.py` |
-| 3.2 节图 6、图 7、图 8、表 3 与表 4，C4 重弹 | 同批 `A2_reattack-01/`，钢琴 C4 两次 | 原始 `env.csv`、`frame.csv`、`event.csv`；`data/a2-pcm-capture.csv`、`a2-frame.csv`、`a2-yin.csv`、`a2-envelope.csv`、`a2-frames.csv`、`a2-events.csv` 和 `figures/capture_plots.py`。逐帧差分按式 (2) 在该帧上复算 |
+| 3.2 节图 6、图 7 与表 3，C4 重弹 | 同批 `A2_reattack-01/`，钢琴 C4 两次 | 原始 `env.csv`、`frame.csv`、`event.csv`；`data/a2-pcm-capture.csv`、`a2-frame.csv`、`a2-yin.csv`、`a2-envelope.csv`、`a2-frames.csv`、`a2-events.csv` 和 `figures/capture_plots.py`。逐帧差分按式 (2) 在该帧上复算 |
+| 3.2 节图 8、表 4，交付版两帧确认 | 同一 A2 录音的 48,000 个归一化样本 | 将各样本乘以 2²³ 并取最近整数恢复 PCM24，按序送入交付版 experiment_capture_analyze。a2-current-frames.csv 保存全部 184 帧及击键事件，时间为帧末样本号除以 16,000。 |
 | 3.7 节，跟谱错音事件 | `20261130-204447-board/D_wrong-01/` 的串口事件，第三谱位应弹 G4、实弹 F4 | `data/d-wrong-spine.csv`、`d-wrong-events.csv`；原始串口的样本号除以 16000 得到秒 |
 | 3.5 节表 7、图 10，全音域单音分类 | 12 月 3 日 H 组 `20261203-182156-board`，正弦音、采样钢琴音各 20 轮，板端启动日志中的 ELF SHA-256 前缀为 `2d106aa28` | `data/note-confusion-{sine,piano}.csv`、`data/note-confusion-trials.csv` 及 `data/h-board-records.zip` |
 | 早期三轮快速换音基线（引言和结论）；第 3.6 节表 8 另列十轮测试 | `20261130-204447-board` 原始串口，`20261130-204447-board-analysis` 按响度曲线对齐时间，基线镜像 `1783142fa383`。PC 参数对照来自仓库 `docs/LIVE_SPEED.md` 的同一批钢琴 49 音实验 | `data/bf-trials.csv`、`bf-summary.csv`，仓库 `experiments/scripts/reanalyze.py`、`summarize.py`。PC 比较脚本为 `tests/test_live_speed.py` |
