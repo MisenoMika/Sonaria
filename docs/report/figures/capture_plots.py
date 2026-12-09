@@ -243,7 +243,6 @@ def plot_low_detail():
 def plot_spine():
     capture = data("a2-pcm-capture.csv")
     env = data("a2-envelope.csv")
-    frames = data("a2-frames.csv")
     events = data("a2-events.csv")
     fig = plt.figure(figsize=(9.6, 4.8), layout="constrained")
     grid = fig.add_gridspec(3, 1, height_ratios=(1.0, .9, 1.05), hspace=.12)
@@ -273,43 +272,42 @@ def plot_spine():
     ax.set_yticks([2e-4, 1e-3, 1e-2, 4e-2])
     ax.set_yticklabels(["0.0002", "0.001", "0.01", "0.04"])
     ax.legend(frameon=False, fontsize=8, loc="upper right")
-    ax.tick_params(labelbottom=False)
+    ax.xaxis.set_major_formatter("{x:g} s")
 
-    ax = fig.add_subplot(grid[2], sharex=ax)
-    state_style = {1: ("#d9a441", .14, "候选待确认"),
-                   2: (BLUE, .10, "已确认"),
-                   3: (GREY, .13, "保持")}
-    t = frames["sample"] / RATE
-    state = frames["state"].astype(int)
-    start = 0
-    for i in range(1, len(frames) + 1):
-        if i == len(frames) or state[i] != state[start]:
-            style = state_style.get(state[start])
-            if style:
-                ax.axvspan(t[start] - .016, t[i - 1], color=style[0],
-                           alpha=style[1], lw=0, label=style[2])
-            start = i
-    valid = frames["raw_hz"] > 0
-    ax.scatter(t[valid], frames["raw_hz"][valid], s=8, color="#69777c",
-               label="逐帧候选")
-    held = frames["tracked_hz"] > 0
-    ax.plot(t[held], frames["tracked_hz"][held], color=BLUE, lw=1.0,
-            marker="x", ms=3, label="跟踪输出")
-    for i, onset in enumerate(event_times):
-        ax.axvline(onset, color=RUST, ls="--", lw=1.0,
-                   label="C4 演奏事件" if i == 0 else None)
-    ax.annotate("事件 1：C4", xy=(event_times[0], 264.6),
-                xytext=(.90, 266.4), color=RUST, fontsize=8,
-                arrowprops={"arrowstyle": "->", "color": RUST, "lw": .8})
-    ax.annotate("事件 2：C4 重弹", xy=(event_times[1], 264.6),
-                xytext=(1.55, 266.4), color=RUST, fontsize=8,
-                arrowprops={"arrowstyle": "->", "color": RUST, "lw": .8})
-    ax.set(xlabel="相对采集起点的时间（s）", ylabel="频率（Hz）",
-           xlim=(0, 3), ylim=(258, 268))
-    handles, labels = ax.get_legend_handles_labels()
-    unique = dict(zip(labels, handles))
-    ax.legend(unique.values(), unique.keys(), loc="lower left", ncol=3,
-              frameon=False, fontsize=7.5)
+    frames = np.genfromtxt(HERE.parent / "data/a2-current-frames.csv",
+                           delimiter=",", names=True, dtype=None, encoding="utf-8")
+    c4_midi = 60
+    events = np.flatnonzero(frames["event_midi"] == c4_midi)
+    panels = grid[2].subgridspec(1, 2, wspace=.08)
+    for column, event in enumerate(events):
+        # Start with the qualifying candidate immediately before each C4 event.
+        window = frames[event - 1:event + 8]
+        t = window["end_sample"] / RATE
+        hop = t[1] - t[0]
+        left, right = t[0] - hop * .5, t[-1] + hop * .5
+        ax = fig.add_subplot(panels[column])
+        ax.axvspan(t[0], t[1], color=RUST, alpha=.10, lw=0)
+        ax.axvspan(t[1], right, color=BLUE, alpha=.07, lw=0)
+        ax.axvline(t[1], color=BLUE, ls="--", lw=.9)
+        ax.plot(t[0], window["raw_hz"][0], "o", ms=5, mfc="white",
+                mec=RUST, mew=1.3)
+        output = window["tracked_midi"] == c4_midi
+        ax.plot(t[output], window["tracked_hz"][output], "-o", color=BLUE,
+                lw=1.1, ms=4)
+        for x, label, color in ((t[0] + hop / 2, "候选", RUST),
+                                ((t[1] + right) / 2, "输出", BLUE)):
+            ax.text(x, .96, label, transform=ax.get_xaxis_transform(),
+                    ha="center", va="top", color=color, fontsize=9)
+        note = "C4 首击" if column == 0 else "C4 重弹"
+        ax.set(xlim=(left, right), ylim=(262.95, 264.75),
+               yticks=[263, 263.5, 264, 264.5], xticks=t[[0, 1, 3, 5, 7]],
+               xlabel=f"{note}帧末时间（s）")
+        ax.xaxis.set_major_formatter("{x:.3f}")
+        ax.tick_params(labelsize=8)
+        if column == 0:
+            ax.set_ylabel("频率（Hz）")
+        else:
+            ax.tick_params(axis="y", labelleft=False)
     fig.savefig(HERE / "a2-spine.pdf")
     plt.close(fig)
 
