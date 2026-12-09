@@ -111,26 +111,6 @@ H & E2--B6 共 56 音，正弦与钢琴 & 逐音分类 & 每种 20 轮，共 224
 \lead{\songti ④~跨帧确认} 单个分析帧给出的候选不能直接显示。我们采用连续两帧确认的策略，跟踪器在第一次 C4 确认后进入 HOLD 状态，沿用旧音直到下一次候选频率连续两帧达标%
 （图~\ref{fig:tracker-states}）。如表~\ref{tab:reattack}   所示跟踪器在两次 C4 之间短暂保持旧音，随后清除读数，待第二次 C4 连续两帧达标后再次确认。
 
-\begin{center}
-\begin{tikzpicture}[
-    state/.style={draw, rounded corners=2pt, minimum width=3.15cm,
-                  minimum height=0.88cm, align=center, font=\small},
-    edge/.style={-{Stealth}, semithick}, every node/.style={font=\footnotesize}]
-\node[state] (idle) at (0,0) {IDLE\\无输出};
-\node[state] (pending) at (7.4,0) {PENDING\\候选累计 1/2 帧};
-\node[state] (hold) at (0,-3.1) {HOLD\\沿用旧音};
-\node[state] (confirmed) at (7.4,-3.1) {CONFIRMED\\输出确认音};
-\draw[edge] ([yshift=2mm]idle.east) -- node[above]{首个合格候选} ([yshift=2mm]pending.west);
-\draw[edge] ([yshift=-2mm]pending.west) -- node[below]{候选中断} ([yshift=-2mm]idle.east);
-\draw[edge] (pending) -- node[right,align=left]{同一候选\\连续 2 帧} (confirmed);
-\draw[edge] ([yshift=2mm]confirmed.west) -- node[above]{旧音失去支持} ([yshift=2mm]hold.east);
-\draw[edge] ([yshift=-2mm]hold.east) -- node[below]{旧音恢复或新音满 2 帧} ([yshift=-2mm]confirmed.west);
-\draw[edge] (hold) -- node[left,align=right]{保持到期\\无候选} (idle);
-\draw[edge] (hold.north east) -- node[sloped,above]{保持到期，候选 1/2} (pending.south west);
-\end{tikzpicture}
-\captionof{figure}{跟踪器的状态转移。PENDING 时尚无读数，HOLD 时仍输出旧音。}\label{fig:tracker-states}
-\end{center}
-
 \begin{table}[!htb]
 \centering
 \linespread{1}\small

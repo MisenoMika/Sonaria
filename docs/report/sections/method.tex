@@ -167,7 +167,28 @@ $D(36)=0.00213$ 才是第一个合格谷底。
 
 单个分析帧得到的频率还不能直接显示：一个 64 ms 窗口可能同时包含前一音的余音和后一音的音符起始，换键瞬间会出现只由单帧支持的候选音高。%
 跟踪器因此等待连续 $K$ 帧支持同一新音，每帧周期得分均须达到 0.90。三种模式均取 $K=2$。候选音高改变时重新计数。%
-对已确认的同一音，周期得分达到 0.85 即可维持，连续积累三个有效频率后取最近三次的中位数。若当前帧暂时失去可靠周期，跟踪器在保持期内继续输出上次读数；到期仍无合格音时清除读数。
+对已确认的同一音，周期得分达到 0.85 即可维持，连续积累三个有效频率后取最近三次的中位数。若当前帧暂时失去可靠周期，跟踪器在保持期内继续输出上次读数；到期仍无合格音时清除读数。图~\ref{fig:tracker-states} 给出了这些状态之间的转移条件。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+    state/.style={draw, rounded corners=2pt, minimum width=3.15cm,
+                  minimum height=0.88cm, align=center, font=\small},
+    edge/.style={-{Stealth}, semithick}, every node/.style={font=\footnotesize}]
+\node[state] (idle) at (0,0) {IDLE\\无输出};
+\node[state] (pending) at (7.4,0) {PENDING\\候选累计 1/2 帧};
+\node[state] (hold) at (0,-3.1) {HOLD\\沿用旧音};
+\node[state] (confirmed) at (7.4,-3.1) {CONFIRMED\\输出确认音};
+\draw[edge] ([yshift=2mm]idle.east) -- node[above]{首个合格候选} ([yshift=2mm]pending.west);
+\draw[edge] ([yshift=-2mm]pending.west) -- node[below]{候选中断} ([yshift=-2mm]idle.east);
+\draw[edge] (pending) -- node[right,align=left]{同一候选\\连续 2 帧} (confirmed);
+\draw[edge] ([yshift=2mm]confirmed.west) -- node[above]{旧音失去支持} ([yshift=2mm]hold.east);
+\draw[edge] ([yshift=-2mm]hold.east) -- node[below]{旧音恢复或新音满 2 帧} ([yshift=-2mm]confirmed.west);
+\draw[edge] (hold) -- node[left,align=right]{保持到期\\无候选} (idle);
+\draw[edge] (hold.north east) -- node[sloped,above]{保持到期，候选 1/2} (pending.south west);
+\end{tikzpicture}
+\caption{跟踪器的状态转移。PENDING 时尚无读数，HOLD 时仍输出旧音。}\label{fig:tracker-states}
+\end{figure}
 
 跟踪延迟由相邻分析帧的间隔和确认所需的帧数共同决定。调音和扫音优先跟上换键，首末两个合格帧只相距 16 ms。在每音 80 ms 的 49 音钢琴数字回放中，相邻分析帧同样相隔 16 ms，%
 要求连续三帧确认时有 15 音在音符结束前确认，改为连续两帧后为 49 音。%
