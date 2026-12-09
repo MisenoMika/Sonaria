@@ -7,6 +7,8 @@
   <meta name="description" content="通过 USB 串口控制 Sonaria ESP32-S3，查看并记录音高、跟谱准确率和识别延迟。">
   <title>Sonaria · 设备控制台</title>
   <link rel="stylesheet" href="console.css">
+  <link rel="stylesheet" href="apple.css">
+  <link rel="stylesheet" href="mocha.css">
   <!-- Ordered classic scripts also load when opened directly from disk. -->
   <script defer src="protocol.js"></script>
   <script defer src="records.js"></script>
@@ -16,7 +18,14 @@
   <header><div class="bar">
     <a class="brand" href="#workspace" aria-label="Sonaria 工作台"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sonaria</a>
     <nav aria-label="主导航"><a id="work-tab" href="#workspace" aria-current="page">工作台</a><a id="history-tab" href="#history">采集记录</a></nav>
-    <span class="chip-id">ESP32-S3</span>
+    <div class="bar-tools">
+      <span class="chip-id">ESP32-S3</span>
+      <label class="appearance"><span>外观</span><select id="theme">
+        <option value="classic">经典</option>
+        <option value="apple">云白</option>
+        <option value="mocha">Catppuccin Mocha</option>
+      </select></label>
+    </div>
   </div></header>
   <main>
     <section id="workspace">

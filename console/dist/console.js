@@ -11,6 +11,28 @@
   let points = [], scores = new Map(), logs = [], frozen = false, renderPending = false;
   let storageMessage = '', noticeMessage = '';
   const writes = new Set();
+  const themeKey = 'sonaria.console.theme';
+  let plotGrid, plotTrace;
+
+  function applyTheme(value) {
+    const selector = $('theme');
+    selector.value = value;
+    if (!selector.value) selector.value = 'classic';
+    document.documentElement.dataset.theme = selector.value;
+    const palette = getComputedStyle(document.documentElement);
+    plotGrid = palette.getPropertyValue('--plot-grid').trim();
+    plotTrace = palette.getPropertyValue('--plot-trace').trim();
+    document.querySelector('meta[name="theme-color"]').content = palette.getPropertyValue('--paper').trim();
+  }
+
+  let savedTheme;
+  try { savedTheme = localStorage.getItem(themeKey); } catch { /* Storage is optional. */ }
+  applyTheme(savedTheme);
+  $('theme').onchange = event => {
+    applyTheme(event.target.value);
+    draw(performance.now());
+    try { localStorage.setItem(themeKey, $('theme').value); } catch { /* Keep the selection for this visit. */ }
+  };
 
   function notice(message) {
     noticeMessage = message;
@@ -214,13 +236,13 @@
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
-    ctx.strokeStyle = '#385043'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.strokeStyle = plotGrid; ctx.lineWidth = 1; ctx.beginPath();
     for (let i=0;i<=10;i++) { const x=.5+i*(w-1)/10; ctx.moveTo(x,0); ctx.lineTo(x,h); }
     for (let i=0;i<=3;i++) { const y=.5+i*(h-1)/3; ctx.moveTo(0,y); ctx.lineTo(w,y); }
     ctx.stroke();
     while (points.length && points[0].t < now-10000) points.shift();
     $('plot-empty').hidden = points.length > 0;
-    ctx.strokeStyle = '#a9ed9c'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = plotTrace; ctx.lineWidth = 2; ctx.beginPath();
     let previous = -Infinity;
     for (const point of points) {
       const x = w*(1-(now-point.t)/10000);
